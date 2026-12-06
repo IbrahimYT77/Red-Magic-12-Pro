@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A scroll-driven 3D product page for the RedMagic 12 Pro gaming phone: take it apart, inspect every part, and see the specs.">
+<meta name="theme-color" content="#04060d">
+<title>RedMagic 12 Pro Fan Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Saira:wght@300;400;600&display=swap">
+<style>
+/* Plan: a phone you take apart by scrolling. Fixed 3D stage, text slides alternate sides, giant real spec numbers behind. Single dark theme. */
+:root{
+  color-scheme:dark;
+  --void:#04060d; --frost:#eaf3ff; --steel:#9aabc9; --ice:#35e4ff; --ember:#ff3a5c; --violet:#8f72ff;
+  --acc:#35e4ff;
+  --display:"Chakra Petch","Bahnschrift","DIN Alternate",system-ui,sans-serif;
+  --body:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--void)}
+body{background:var(--void);color:var(--frost);font:300 16px/1.55 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+a{color:var(--ice)}
+
+/* backdrop */
+.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(380px circle at var(--cx,-500px) var(--cy,-500px),color-mix(in srgb,var(--acc) 11%,transparent),transparent 70%),
+   radial-gradient(60vmax 45vmax at var(--gx,70%) 45%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),
+   radial-gradient(50vmax 40vmax at 8% 105%,rgba(143,114,255,.16),transparent 70%),
+   var(--void)}
+.backdrop::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(150,190,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,190,255,.07) 1px,transparent 1px);
+  background-size:56px 56px;background-position:0 var(--gy,0px);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 55%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 55%,#000,transparent 75%)}
+.ghost{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ghost span{position:absolute;left:50%;top:50%;white-space:nowrap;font:700 clamp(120px,27vw,430px)/1 var(--display);
+  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--acc) 21%,transparent);opacity:0;transform:translate(-50%,-50%)}
+.ghost span:first-child{opacity:1}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;transition:opacity .4s}
+
+/* chrome */
+header{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,4vw,48px) 22px;pointer-events:none;background:linear-gradient(rgba(4,6,13,.95) 58%,transparent)}
+header strong{font:700 20px var(--display);letter-spacing:.02em}
+header .tag{margin-left:12px;font-size:12px;color:var(--steel);border:1px solid rgba(150,190,255,.3);padding:3px 9px;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);background:rgba(10,16,32,.6)}
+#count{font:600 15px var(--display);font-variant-numeric:tabular-nums;color:var(--steel)}
+.bar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ice),var(--violet),var(--ember));z-index:7}
+.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column}
+.dots button{position:relative;width:28px;height:28px;display:grid;place-items:center}
+.dots i{width:8px;height:8px;border:1px solid var(--steel);transform:rotate(45deg);transition:.25s}
+.dots span{position:absolute;right:32px;white-space:nowrap;font:600 13px var(--display);padding:3px 10px;background:rgba(10,16,32,.92);border-right:2px solid var(--acc);opacity:0;transform:translateX(8px);transition:.2s;pointer-events:none}
+.dots button:hover span,.dots button:focus-visible span{opacity:1;transform:none}
+.dots button:hover i{background:var(--frost)}
+.dots button[aria-current="true"] i{background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px var(--acc);transform:rotate(45deg) scale(1.35)}
+
+/* slides */
+main{position:relative;z-index:3;touch-action:pan-y}
+.slide{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px clamp(20px,7vw,112px) 56px}
+.slide.right{justify-content:flex-end}
+.panel{width:min(460px,100%)}
+.panel>*{transform:translate3d(0,calc(var(--d,0) * var(--k,40px)),0);opacity:var(--a,1)}
+.panel>:nth-child(1){--k:30px}.panel>:nth-child(2){--k:70px}.panel>:nth-child(3){--k:120px}.panel>:nth-child(4){--k:170px}.panel>:nth-child(5){--k:210px}
+h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance;line-height:1.02}
+h1{font-size:clamp(46px,7.2vw,108px);letter-spacing:-.01em;text-shadow:0 0 40px rgba(53,228,255,.28)}
+h2{font-size:clamp(30px,3.9vw,54px);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 40%,transparent)}
+.lead{margin:18px 0 22px;font-size:clamp(16px,1.35vw,19px);color:#c4d2ea;max-width:42ch}
+.small{margin-top:14px;font-size:13px;color:var(--steel);max-width:52ch}
+
+.btn{position:relative;overflow:hidden;display:inline-block;padding:13px 24px;font:600 15px var(--display);clip-path:var(--cut);background:rgba(120,160,255,.14);transition:transform .2s,box-shadow .2s}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);transform:translateX(-120%);transition:transform .55s}
+.btn:hover{transform:translateY(-3px)}
+.btn:hover::before{transform:translateX(120%)}
+.btn.primary{background:linear-gradient(100deg,#ff3a5c,#c0207e)}
+.btn[aria-pressed="true"]{background:var(--acc);color:#04060d}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+.chips{list-style:none;display:grid;gap:9px;perspective:800px}
+.tilt{transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateZ(var(--tz,0px));transition:transform .18s ease-out,background-color .2s}
+.chip{position:relative;display:block;width:100%;text-align:left;padding:11px 18px;clip-path:var(--cut);
+  background-color:rgba(13,22,44,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chip::before,.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%)}
+.chip::after{content:"";position:absolute;left:0;top:14px;bottom:0;width:3px;background:var(--acc);opacity:.35;transition:.2s}
+.chip:hover,.chip:focus-visible,.chip.on{--tz:14px;background-color:rgba(22,38,72,.9)}
+.chip:hover::before,.chip:focus-visible::before,.chip.on::before,.card:hover::before{opacity:1}
+.chip:hover::after,.chip.on::after{opacity:1;box-shadow:0 0 14px var(--acc)}
+.chip b{display:block;font:600 16px var(--display)}
+.chip span{display:block;font-size:13.5px;color:var(--steel)}
+
+.rpm{font:700 30px var(--display);font-variant-numeric:tabular-nums;min-width:7ch}
+.rpm small{font:300 13px var(--body);color:var(--steel);margin-left:6px}
+
+/* triggers slide */
+.slide.bottom{align-items:flex-end;justify-content:center;text-align:center;padding-bottom:36px}
+.slide.bottom .panel{width:min(860px,100%)}
+.slide.bottom .lead{margin:8px auto 12px}
+.slide.bottom .chips{grid-template-columns:repeat(4,1fr);margin-top:14px;text-align:left}
+.slide.bottom .row{justify-content:center}
+
+/* finishes + specs */
+.slide.specs{justify-content:flex-end;align-items:flex-start;padding-top:96px}
+.specs .panel{width:min(620px,100%)}
+.panel h3{font:600 20px var(--display);margin:30px 0 10px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sw{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px;clip-path:var(--cut);background:rgba(13,22,44,.75);font:600 14px var(--display);transition:transform .2s}
+.sw:hover{transform:translateY(-3px)}
+.sw i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 12px var(--c)}
+.sw[aria-pressed="true"]{background:rgba(60,100,180,.5);box-shadow:inset 0 -3px 0 var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;perspective:900px}
+.card{position:relative;padding:16px;clip-path:var(--cut);background:linear-gradient(160deg,rgba(32,52,96,.8),rgba(10,16,34,.85))}
+.card:hover{--tz:16px}
+.card b{display:block;font:700 28px var(--display)}
+.card span{font-size:13px;color:var(--steel)}
+dl{background:rgba(9,15,31,.78);clip-path:var(--cut);padding:6px 16px}
+dl div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid rgba(150,190,255,.14);transition:padding-left .2s,background .2s}
+dl div:last-child{border:0}
+dl div:hover{padding-left:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,transparent),transparent)}
+dt{color:var(--steel);font-size:14px}
+dd{font-size:14.5px;font-weight:400}
+
+/* photo gallery */
+.slide.photo{flex-direction:column;justify-content:center;gap:16px;padding-top:70px;padding-bottom:22px;overflow:hidden}
+.photo .panel{width:min(760px,100%);text-align:center}
+.photo .lead{margin:8px auto 0;max-width:none}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.4vw,34px);width:min(1100px,100%);perspective:1200px}
+.shot{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:var(--a,1);
+  transform:translate3d(0,calc(var(--d,0) * var(--rise)),0) rotate(calc(var(--d,0) * var(--twist)))}
+.shot:nth-child(1){--rise:150px;--twist:-9deg;--delay:0s}
+.shot:nth-child(2){--rise:250px;--twist:0deg;--delay:-1.6s}
+.shot:nth-child(3){--rise:350px;--twist:9deg;--delay:-3.2s}
+.shot::before{content:"";position:absolute;inset:-8% -4%;background:radial-gradient(closest-side,rgba(77,125,255,.34),transparent);pointer-events:none}
+.float{position:relative;width:min(100%,42vh);animation:float 5s ease-in-out infinite;animation-delay:var(--delay)}
+.shot-tilt{position:relative;filter:drop-shadow(0 22px 34px rgba(50,110,255,.4))}
+.shot-tilt:hover{--tz:34px}
+.shot-tilt img{display:block;width:100%;height:auto}
+.glare{position:absolute;inset:1% 1%;overflow:hidden;border-radius:6%;pointer-events:none}
+.glare::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;mix-blend-mode:screen;
+  background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(190,220,255,.34),transparent 70%)}
+.glare::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;transform:translateY(-110%);
+  background:linear-gradient(transparent,rgba(90,190,255,.26),transparent);animation:scan 4.5s ease-in-out infinite;animation-delay:var(--delay)}
+.shot-tilt:hover .glare::before{opacity:1}
+.shot figcaption{position:relative;font:600 15px var(--display);padding:4px 16px;border-bottom:2px solid var(--acc);background:rgba(13,22,44,.75)}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes scan{0%,35%{transform:translateY(-110%)}80%,100%{transform:translateY(480%)}}
+
+/* menu, numbers, about */
+.menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:70px clamp(18px,6vw,90px) 30px;overflow-y:auto;
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;
+  background:radial-gradient(60vmax 45vmax at 20% 30%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%),rgba(3,5,12,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.menu-open .menu{opacity:1;visibility:visible}
+.menu h2{width:min(1000px,100%);font-size:clamp(26px,3.4vw,44px)}
+.menu nav{width:min(1000px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:10px 26px}
+.menu nav button{position:relative;text-align:left;padding:15px 52px 15px 20px;clip-path:var(--cut);background:rgba(13,22,44,.72);font:700 clamp(17px,1.9vw,24px)/1.15 var(--display);transition:transform .2s,background .2s}
+.menu nav button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--acc));opacity:.5;transition:.2s}
+.menu nav button::after{content:attr(data-n);position:absolute;right:14px;top:50%;transform:translateY(-50%);font:700 30px var(--display);color:rgba(150,190,255,.16);font-variant-numeric:tabular-nums}
+.menu nav button:hover,.menu nav button:focus-visible{transform:translateX(8px);background:rgba(24,42,80,.92)}
+.menu nav button:hover::before,.menu nav button:focus-visible::before{opacity:1;box-shadow:0 0 14px var(--c,var(--acc))}
+.menu nav button[aria-current="true"]{background:rgba(30,52,100,.92)}
+.menu nav button[aria-current="true"]::before{opacity:1}
+.mclose{position:absolute;top:14px;right:clamp(16px,4vw,48px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;perspective:900px}
+.stat{padding:14px 12px;clip-path:var(--cut);background:linear-gradient(160deg,rgba(32,52,96,.8),rgba(10,16,34,.85))}
+.stat:hover{--tz:16px}
+.stat b{display:block;font:700 clamp(26px,3vw,36px)/1 var(--display);font-variant-numeric:tabular-nums}
+.stat b i{font-style:normal}
+.stat b small{font:600 14px var(--display);color:var(--acc);margin-left:4px}
+.stat span{display:block;margin-top:6px;font-size:13px;color:var(--steel)}
+.made{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0}
+.made li{list-style:none;padding:5px 12px;font:600 13px var(--display);background:rgba(13,22,44,.8);border-bottom:2px solid var(--acc)}
+@media (max-width:860px){.menu{justify-content:flex-start}.menu nav{grid-template-columns:1fr 1fr;gap:8px}.menu nav button{font-size:16px;padding:13px 40px 13px 16px}.menu nav button::after{font-size:22px;right:10px}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){#count{display:none}}
+
+/* realism and polish */
+.vig{position:fixed;inset:0;z-index:11;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(0,0,0,.42))}
+.grain{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0/160px 160px}
+.hr{display:flex;align-items:center;gap:14px;flex:none}
+header .tag,#count,.snd{white-space:nowrap;flex:none}
+.snd{pointer-events:auto;font:600 13px var(--display);padding:5px 13px;border:1px solid rgba(150,190,255,.35);background:rgba(10,16,32,.7);color:var(--steel);transition:color .2s,border-color .2s,transform .2s}
+.snd:hover{transform:translateY(-2px);color:var(--frost)}
+.snd[aria-pressed="true"]{color:var(--acc);border-color:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 40%,transparent)}
+.hint{position:fixed;left:clamp(20px,7vw,112px);bottom:22px;z-index:4;display:flex;align-items:center;gap:10px;font:600 13px var(--display);color:var(--steel);transition:opacity .4s;pointer-events:none}
+.hint::before{content:"";width:1px;height:34px;background:linear-gradient(var(--acc),transparent);transform-origin:top;animation:drip 1.8s ease-in-out infinite}
+.scrolled .hint{opacity:0}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.layer .tag{position:absolute;left:50%;top:100%;margin-top:8px;font:600 11px var(--display);white-space:nowrap;color:#c4d2ea;pointer-events:none;
+  transform:translateX(-50%) scale(var(--inv,1));transform-origin:50% 0;opacity:clamp(0,calc((var(--k) - .85) * 6),1)}
+.cur,.curdot{display:none}
+@media (hover:hover) and (pointer:fine){
+  .cur,.curdot{display:block;position:fixed;left:0;top:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .3s}
+  .cur{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid var(--acc);border-radius:50%;transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
+  .cur.big{width:68px;height:68px;margin:-34px 0 0 -34px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+  .cur.down{width:26px;height:26px;margin:-13px 0 0 -13px}
+  .curdot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--acc)}
+  .cur.on,.curdot.on{opacity:1}
+}
+@media (max-width:860px){.hint{display:none}}
+
+/* layers: assemble and take apart */
+.slide.layers{flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:70px clamp(18px,5vw,80px) 18px;text-align:center;overflow:hidden}
+.layers .panel{width:min(760px,100%)}
+.layers .lead{margin:6px auto 0;max-width:none}
+.stage{position:relative;flex:none;perspective:1500px;--k:0;margin-bottom:24px}
+.stage::before{content:"";position:absolute;inset:-6% -10%;pointer-events:none;opacity:calc(.25 + var(--k) * .75);filter:blur(22px);animation:mist 11s ease-in-out infinite alternate;
+  background:radial-gradient(22% 12% at 22% 30%,rgba(200,215,240,.2),transparent),radial-gradient(28% 14% at 55% 26%,rgba(200,215,240,.24),transparent),radial-gradient(24% 11% at 82% 44%,rgba(200,215,240,.17),transparent),radial-gradient(40% 30% at 50% 60%,rgba(60,130,255,.2),transparent)}
+.stage::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--acc);opacity:calc(var(--k) * .35);transform:scaleX(var(--k));pointer-events:none}
+@keyframes mist{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.layer{position:absolute;left:0;top:0;padding:0;pointer-events:auto;transform-origin:0 0;filter:brightness(1.14) drop-shadow(0 0 1px rgba(160,205,255,.8)) drop-shadow(0 14px 18px rgba(0,0,0,.6));transition:filter .25s,opacity .25s}
+.layer img{display:block;width:100%;height:100%;pointer-events:none}
+.layer.sel{filter:brightness(1.4) drop-shadow(0 0 3px #fff) drop-shadow(0 0 16px var(--acc))}
+.stage.picking .layer:not(.sel){opacity:.4}
+.linfo{min-height:48px;max-width:640px}
+.linfo b{display:block;font:700 19px var(--display)}
+.linfo span{display:block;font-size:14px;color:#c4d2ea}
+.lbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.lbar input{width:min(300px,46vw);accent-color:var(--acc);cursor:pointer}
+.layers .small{margin-top:2px;max-width:80ch;font-size:12px}
+
+/* highlight cards */
+.slide.highlights{justify-content:center;gap:clamp(28px,6vw,100px);overflow:hidden}
+.highlights .panel{width:min(360px,100%)}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(600px,52vw,76vh);flex:none;perspective:1100px}
+.fly{min-width:0;perspective:900px;opacity:var(--a,1);transform:translate3d(calc(var(--d,0) * var(--fx)),calc(var(--d,0) * var(--fy)),0) rotate(calc(var(--d,0) * var(--fr)))}
+.fly:nth-child(1){--fx:-190px;--fy:90px;--fr:-16deg}
+.fly:nth-child(2){--fx:190px;--fy:130px;--fr:16deg}
+.fly:nth-child(3){--fx:-130px;--fy:280px;--fr:12deg}
+.fly:nth-child(4){--fx:130px;--fy:330px;--fr:-12deg}
+.tile{position:relative;display:block;width:100%;padding:2px;clip-path:var(--cut);background:linear-gradient(140deg,rgba(53,228,255,.75),rgba(120,140,255,.18) 45%,rgba(255,58,92,.7))}
+.tile img{display:block;width:100%;height:auto;aspect-ratio:1;clip-path:var(--cut)}
+.tile::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;mix-blend-mode:screen;
+  background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(170,215,255,.34),transparent 70%)}
+.tile span{position:absolute;right:10px;bottom:10px;font:600 13px var(--display);padding:5px 12px;background:rgba(5,9,20,.9);border-bottom:2px solid var(--acc);opacity:0;transform:translateY(8px);transition:.25s}
+.tile:hover,.tile:focus-visible{--tz:30px}
+.tile:hover::after{opacity:1}
+.tile:hover span,.tile:focus-visible span{opacity:1;transform:none}
+
+/* dots on the phone and the part detail view */
+.spots{position:fixed;inset:0;z-index:5;pointer-events:none}
+.spot{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;display:grid;place-items:center;pointer-events:auto;opacity:0;visibility:hidden}
+.spot.show{opacity:1;visibility:visible}
+.spot::before{content:"";position:absolute;width:15px;height:15px;border-radius:50%;border:1px solid var(--acc);animation:ping 2s ease-out infinite}
+.spot i{position:relative;width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;background:rgba(5,10,24,.7);box-shadow:0 0 10px var(--acc);transition:transform .2s}
+.spot i::before,.spot i::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:1.5px;background:#fff;transform:translate(-50%,-50%)}
+.spot i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.spot:hover i,.spot:focus-visible i{transform:scale(1.45);background:var(--acc)}
+.spot span{position:absolute;bottom:32px;white-space:nowrap;font:600 12.5px var(--display);padding:3px 9px;background:rgba(10,16,32,.96);border-bottom:2px solid var(--acc);opacity:0;pointer-events:none}
+.spot:hover,.spot:focus-visible{z-index:2}
+.spot:hover span,.spot:focus-visible span{opacity:1}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.ibg{position:fixed;inset:0;z-index:8;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;cursor:grab;touch-action:none;
+  background:radial-gradient(55vmax 45vmax at 28% 45%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),#03050c}
+.inspect{position:fixed;z-index:10;right:clamp(20px,5vw,80px);top:max(18px,9vh);bottom:18px;width:min(450px,44vw);overflow-y:auto;padding:6px;
+  transform:translateX(40px);opacity:0;visibility:hidden;transition:opacity .35s,transform .35s,visibility .35s}
+.inspect h2{font-size:clamp(25px,2.8vw,38px)}
+.inspect p{margin:12px 0;color:#c4d2ea}
+.inspect .small{color:var(--steel)}
+.inspect .btn{padding:10px 16px;font-size:14px}
+.inspect .btn:hover{transform:none}
+.inspecting .ibg,.inspecting .inspect{opacity:1;visibility:visible}
+.inspecting .inspect{transform:none}
+.ibar{gap:8px;margin-bottom:18px}
+.inspecting #gl{z-index:9}
+
+.no-gl #gl{display:none}
+.glmsg{display:none}
+.no-gl .glmsg{display:block}
+
+@media (min-width:861px) and (min-height:640px){
+  html{scroll-snap-type:y proximity}
+  .slide{scroll-snap-align:start}
+}
+@media (max-width:860px),(orientation:portrait) and (max-width:1100px){
+  .slide,.slide.right,.slide.bottom{align-items:flex-end;justify-content:center;text-align:left;padding:48svh 18px 28px}
+  .slide.specs{padding:44svh 18px 40px;justify-content:center}
+  .panel,.slide.bottom .panel,.specs .panel{width:min(560px,100%)}
+  .panel{position:relative;isolation:isolate}
+  .panel::before{content:"";position:absolute;inset:-28px -18px;z-index:-1;background:linear-gradient(transparent,rgba(4,6,13,.82) 56px)}
+  .slide.bottom .lead{margin-left:0}
+  .slide.bottom .row{justify-content:flex-start;flex-wrap:nowrap;gap:8px}
+  .slide.bottom .btn{flex:1;padding:12px 6px;font-size:13.5px}
+  .chips,.slide.bottom .chips{grid-template-columns:1fr 1fr;gap:7px}
+  .chip{padding:9px 12px;height:100%}
+  .chip b{font-size:14px;line-height:1.25}
+  .chip span{font-size:12px;line-height:1.35}
+  .cards{grid-template-columns:1fr}
+  .lead{margin:10px 0 14px;font-size:15px}
+  .dots{display:none}
+  .ghost span{top:26%}
+  .slide.layers{padding:72px 18px 20px}
+  .lbar{gap:10px}
+  .lbar .btn{padding:10px 16px}
+  .linfo{min-height:62px}
+  .slide.highlights{flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:74px 18px 24px}
+  .highlights .panel{text-align:center}
+  .highlights .panel::before{display:none}
+  .quad{width:min(100%,58vh);gap:9px}
+  .tile span{display:none}
+  .slide.photo{justify-content:center;gap:16px;padding:74px 18px 28px}
+  .photo .panel{text-align:center}
+  .photo .panel::before{display:none}
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;touch-action:pan-x pan-y;padding:18px 0;scrollbar-width:none}
+  .shot{flex:0 0 86%;min-width:0;scroll-snap-align:center;transform:none}
+  .float{width:min(100%,48vh)}
+  .spot{width:26px;height:26px;margin:-13px 0 0 -13px}
+  .spot i,.spot::before{width:13px;height:13px}
+  .inspect{left:0;right:0;bottom:0;top:auto;width:auto;height:54vh;height:54svh;padding:14px 18px 22px;transform:translateY(40px);background:rgba(6,10,22,.97);border-top:2px solid var(--acc)}
+  .inspecting .inspect{transform:none}
+}
+@media (max-width:420px){header{gap:6px}.hr{gap:8px}.snd{padding:4px 9px;font-size:12px}header strong{font-size:18px}header .tag{margin-left:6px;font-size:10px;padding:3px 7px}#count{font-size:13px}dl div{grid-template-columns:96px 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.panel>*{transform:none}}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="ghost" id="ghost" aria-hidden="true">
+  <span>12 PRO</span><span>5.01GHz</span><span>25500</span><span>185Hz</span><span>520Hz</span><span>8400</span><span>50MP</span><span>INSIDE</span><span>R5</span><span>223g</span><span></span>
+</div>
+<canvas id="gl" role="img" aria-label="Interactive 3D illustration of a gaming phone that turns and opens up as you scroll"></canvas>
+
+<div class="bar" id="bar"></div>
+<header>
+  <div><strong>12 Pro</strong><span class="tag">Unofficial fan concept</span></div>
+  <div class="hr"><button class="snd" id="menuBtn" aria-haspopup="dialog" aria-expanded="false">Menu</button><button class="snd" id="snd" aria-pressed="false">Sound off</button><div id="count">1 / 11</div></div>
+</header>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+
+<main>
+  <section class="slide" data-name="Overview" data-accent="#35e4ff">
+    <div class="panel">
+      <h1>RedMagic 12 Pro</h1>
+      <p class="lead">A gaming phone with liquid loops and a real turbofan inside. Scroll to take it apart, drag to spin it, or tap a dot to see a part up close.</p>
+      <div class="row">
+        <button class="btn primary" data-go="1">Take it apart</button>
+        <button class="btn" data-go="10">See prices and specs</button>
+      </div>
+      <p class="small">The 3D phone is a stylized illustration, not an exact copy of the hardware.</p>
+      <p class="small glmsg">Your browser has 3D graphics turned off, so the model is hidden. All the details are still here.</p>
+    </div>
+  </section>
+
+  <section class="slide right" data-name="Chip" data-accent="#ff3a5c">
+    <div class="panel">
+      <h2>Three chips for one game</h2>
+      <p class="lead">Qualcomm's newest flagship does the heavy lifting. Two REDMAGIC chips handle gaming and display work. Point at a part to light it up.</p>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="chip"><b>Snapdragon 8 Elite Extreme Gen 6</b><span>2nm, up to 5.01GHz, Adreno 850 graphics</span></button></li>
+        <li><button class="chip tilt" data-part="r5"><b>RedCore R5</b><span>Dedicated gaming chip</span></button></li>
+        <li><button class="chip tilt" data-part="g1"><b>G1</b><span>High refresh rate display chip</span></button></li>
+        <li><button class="chip tilt" data-part="mem"><b>Memory</b><span>12 or 16GB RAM, up to 1TB UFS 4.1 Pro</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-name="Cooling" data-accent="#35e4ff">
+    <div class="panel">
+      <h2>AquaCore Cooling 3.0</h2>
+      <p class="lead">Heat leaves through two RGB liquid loops and a fan spinning at up to 25,500 RPM.</p>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="fan"><b>Turbofan</b><span>25,500 RPM, IPX8 water resistant</span></button></li>
+        <li><button class="chip tilt" data-part="loop"><b>Dual liquid loops</b><span>Lit in RGB so you can watch them</span></button></li>
+        <li><button class="chip tilt" data-part="vc"><b>Vapor chamber</b><span>Spreads heat across a large plate</span></button></li>
+        <li><button class="chip tilt" data-part="chip"><b>Liquid Metal 4.0</b><span>Moves heat off the processor</span></button></li>
+      </ul>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="turbo" aria-pressed="false">Spin up the fan</button>
+        <div class="rpm"><span id="rpm">0</span><small>RPM, simulated</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide right" data-name="Display" data-accent="#8f72ff">
+    <div class="panel">
+      <h2>6.85 inches, up to 185Hz</h2>
+      <p class="lead">A full screen with no notch or punch hole, because the front camera sits under the display. 185Hz works in compatible games.</p>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="screen"><b>1.5K AMOLED</b><span>BOE X11 panel, 2688 × 1216</span></button></li>
+        <li><button class="chip tilt" data-part="screen"><b>5,000 nits</b><span>Local peak; 1,900 nits global</span></button></li>
+        <li><button class="chip tilt" data-part="screen"><b>100% DCI-P3</b><span>Color accuracy ΔE below 1</span></button></li>
+        <li><button class="chip tilt" data-part="selfie"><b>16MP under display</b><span>Hidden front camera</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide bottom" data-name="Triggers" data-accent="#ff3a5c">
+    <div class="panel">
+      <h2>520Hz shoulder triggers</h2>
+      <p class="lead">Turn it sideways and your index fingers get their own buttons. Try them here, or press Q and E.</p>
+      <div class="row">
+        <button class="btn primary" data-fire="0">Press left trigger</button>
+        <button class="btn primary" data-fire="1">Press right trigger</button>
+      </div>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="haptic"><b>Haptics</b><span>0815 X-axis linear motor</span></button></li>
+        <li><button class="chip tilt" data-part="speakers"><b>Stereo speakers</b><span>Dolby Atmos certified</span></button></li>
+        <li><button class="chip tilt" data-part="port"><b>Headphone jack</b><span>3.5mm, still here</span></button></li>
+        <li><button class="chip tilt" data-part="screen"><b>PC games</b><span>Steam support</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" data-name="Battery" data-accent="#3dffb0">
+    <div class="panel">
+      <h2>8,400mAh to burn</h2>
+      <p class="lead">A very large battery that charges at up to 80W, with a cable or without one.</p>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="battery"><b>8,400mAh</b><span>Silicon-carbon cell</span></button></li>
+        <li><button class="chip tilt" data-part="port"><b>80W wired</b><span>USB-C 3.2 Gen 2 port</span></button></li>
+        <li><button class="chip tilt" data-part="wireless"><b>80W wireless</b><span>Needs a compatible charger</span></button></li>
+        <li><button class="chip tilt" data-part="wireless"><b>Reverse charging</b><span>22.5W wired, also wireless</span></button></li>
+      </ul>
+      <p class="small">REDMAGIC says a charger is not included in the box, apart from select offers.</p>
+    </div>
+  </section>
+
+  <section class="slide right" data-name="Cameras" data-accent="#7fb4ff">
+    <div class="panel">
+      <h2>Two 50MP cameras out back</h2>
+      <p class="lead">A stabilized main camera and an ultrawide, plus the hidden one in front.</p>
+      <ul class="chips">
+        <li><button class="chip tilt" data-part="cam1"><b>50MP main</b><span>1/1.56 inch, f/1.89, optical stabilization</span></button></li>
+        <li><button class="chip tilt" data-part="cam2"><b>50MP ultrawide</b><span>1/2.87 inch, f/2.2</span></button></li>
+        <li><button class="chip tilt" data-part="cam1"><b>8K video</b><span>At 30 frames per second</span></button></li>
+        <li><button class="chip tilt" data-part="cam1"><b>7P lens</b><span>Anti-glare coating</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide layers" data-name="Layers" data-accent="#4d9dff">
+    <div class="panel">
+      <h2>Inside, layer by layer</h2>
+      <p class="lead">Watch it come apart, then put it back together.</p>
+    </div>
+    <div class="stage" id="stage">
+      <div class="rig" id="rig">
+        <button class="layer" data-i="0" data-box="89.3,47.3,65.0,301.0" data-name="Display" data-text="6.85 inch AMOLED with up to 185Hz refresh." aria-label="Display. 6.85 inch AMOLED with up to 185Hz refresh." style="z-index:20"><img src="img/ly-screen.webp" alt=""><span class="tag" aria-hidden="true">Screen</span></button>
+        <button class="layer" data-i="1" data-box="178.7,77.0,58.3,243.0" data-name="Thin inner sheet" data-text="A flat sheet that sits behind the screen." aria-label="Thin inner sheet. A flat sheet that sits behind the screen." style="z-index:19"><img src="img/ly-sheet.webp" alt=""><span class="tag" aria-hidden="true">Sheet</span></button>
+        <button class="layer" data-i="2" data-box="264.0,70.7,59.3,230.7" data-name="Inner plate" data-text="A second flat plate between the screen and the frame." aria-label="Inner plate. A second flat plate between the screen and the frame." style="z-index:18"><img src="img/ly-plate.webp" alt=""><span class="tag" aria-hidden="true">Plate</span></button>
+        <button class="layer" data-i="3" data-box="346.3,55.7,84.0,284.7" data-name="Frame" data-text="The aluminum frame that holds everything, with the side buttons on it." aria-label="Frame. The aluminum frame that holds everything, with the side buttons on it." style="z-index:17"><img src="img/ly-frame.webp" alt=""><span class="tag" aria-hidden="true">Frame</span></button>
+        <button class="layer" data-i="4" data-box="436.0,90.0,47.3,48.7" data-name="Small circuit piece" data-text="A little flexible circuit that sits next to the main board." aria-label="Small circuit piece. A little flexible circuit that sits next to the main board." style="z-index:16"><img src="img/ly-flex.webp" alt=""><span class="tag" aria-hidden="true">Flex</span></button>
+        <button class="layer" data-i="5" data-box="487.3,66.0,81.7,263.3" data-name="Main board and battery" data-text="The processor board at the top, with the 8,400mAh battery below it." aria-label="Main board and battery. The processor board at the top, with the 8,400mAh battery below it." style="z-index:15"><img src="img/ly-board.webp" alt=""><span class="tag" aria-hidden="true">Board</span></button>
+        <button class="layer" data-i="6" data-box="588.7,108.0,68.3,207.3" data-name="Cooling plate" data-text="A flat metal plate with a round outline that matches the cooling ring." aria-label="Cooling plate. A flat metal plate with a round outline that matches the cooling ring." style="z-index:14"><img src="img/ly-cooler.webp" alt=""><span class="tag" aria-hidden="true">Cooler</span></button>
+        <button class="layer" data-i="7" data-box="664.7,78.0,72.0,242.3" data-name="Liquid cooling loops" data-text="The dual-loop liquid channels with the circular RGB ring." aria-label="Liquid cooling loops. The dual-loop liquid channels with the circular RGB ring." style="z-index:13"><img src="img/ly-loops.webp" alt=""><span class="tag" aria-hidden="true">Loops</span></button>
+        <button class="layer" data-i="8" data-box="752.7,73.0,77.7,248.0" data-name="Back glass" data-text="Gorilla Glass 7i back, with openings for the cameras." aria-label="Back glass. Gorilla Glass 7i back, with openings for the cameras." style="z-index:12"><img src="img/ly-back.webp" alt=""><span class="tag" aria-hidden="true">Back</span></button>
+      </div>
+    </div>
+    <p class="linfo" aria-live="polite"><b id="lName">Nine layers</b><span id="lText">Point at or tap a layer to see what it is.</span></p>
+    <div class="lbar">
+      <button class="btn primary" id="lToggle">Assemble</button>
+      <input type="range" id="lRange" min="0" max="100" value="0" aria-label="How far the phone is taken apart">
+    </div>
+    <p class="small">Layers cut from a product graphic added by the creator of this fan page. Layer names are based on how the picture looks, not an official parts list.</p>
+  </section>
+
+  <section class="slide highlights" data-name="Highlights" data-accent="#35a0ff">
+    <div class="panel">
+      <h2>The big four</h2>
+      <p class="lead">Chips, cooling, battery and screen. Tap a card to jump to its slide.</p>
+      <p class="small">Product graphics added by the creator of this fan page. Their claims, names and logos belong to their owners.</p>
+    </div>
+    <div class="quad">
+      <div class="fly">
+        <button class="tile tilt" data-go="1" aria-label="Snapdragon 8 Elite Extreme Gen 6 and REDMAGIC R5 chips. See the chips">
+          <img src="img/hl-chip.webp" width="320" height="320" alt="">
+          <span aria-hidden="true">See the chips</span>
+        </button>
+      </div>
+      <div class="fly">
+        <button class="tile tilt" data-go="2" aria-label="Visible dual-loop liquid cooling with RGB lighting. See the cooling">
+          <img src="img/hl-cooling.webp" width="320" height="320" alt="">
+          <span aria-hidden="true">See the cooling</span>
+        </button>
+      </div>
+      <div class="fly">
+        <button class="tile tilt" data-go="5" aria-label="8,400mAh battery and fast charging. See the battery">
+          <img src="img/hl-battery.webp" width="320" height="320" alt="">
+          <span aria-hidden="true">See the battery</span>
+        </button>
+      </div>
+      <div class="fly">
+        <button class="tile tilt" data-go="3" aria-label="185Hz 1.5K full-screen display. See the display">
+          <img src="img/hl-display.webp" width="320" height="320" alt="">
+          <span aria-hidden="true">See the display</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide photo" data-name="Photos" data-accent="#4d7dff">
+    <div class="panel">
+      <h2>Three colors, front and back</h2>
+      <p class="lead">Point at a picture to tilt it. On a phone, swipe to see all three.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot">
+        <div class="float">
+          <div class="shot-tilt tilt">
+            <img src="img/black.webp" width="482" height="573" alt="Black phone, back and front">
+            <span class="glare" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Black</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="float">
+          <div class="shot-tilt tilt">
+            <img src="img/silver.webp" width="842" height="1000" alt="Silver phone, back and front">
+            <span class="glare" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Silver</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="float">
+          <div class="shot-tilt tilt">
+            <img src="img/blue.webp" width="493" height="578" alt="Blue phone, back and front">
+            <span class="glare" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption>Blue</figcaption>
+      </figure>
+    </div>
+    <p class="small">Product pictures added by the creator of this fan page. The REDMAGIC name, logo, pictures and design belong to their owner.</p>
+  </section>
+
+  <section class="slide specs" data-name="Prices and specs" data-accent="#35e4ff">
+    <div class="panel">
+      <h2>Pick your finish</h2>
+      <div class="swatches" role="group" aria-label="Finish">
+        <button class="sw" data-finish="0" aria-pressed="true" style="--c:#1b2130"><i></i>Nightfreeze</button>
+        <button class="sw" data-finish="1" aria-pressed="false" style="--c:#cfd8e6"><i></i>Subzero</button>
+        <button class="sw" data-finish="2" aria-pressed="false" style="--c:#4d9be8"><i></i>Skyfrost, special edition</button>
+      </div>
+
+      <h3>US launch prices</h3>
+      <div class="cards">
+        <div class="card tilt"><b>$949</b><span>12GB RAM, 256GB</span></div>
+        <div class="card tilt"><b>$1,049</b><span>16GB RAM, 512GB</span></div>
+        <div class="card tilt"><b>$1,199</b><span>16GB RAM, 1TB</span></div>
+      </div>
+      <p class="small">Announced 3 November 2026, on general sale from 18 November. Current offers may differ.</p>
+
+      <h3>By the numbers</h3>
+      <div class="stats">
+        <div class="stat tilt"><b><i data-to="25500">25,500</i><small>RPM</small></b><span>Turbofan top speed</span></div>
+        <div class="stat tilt"><b><i data-to="185">185</i><small>Hz</small></b><span>Screen refresh rate</span></div>
+        <div class="stat tilt"><b><i data-to="8400">8,400</i><small>mAh</small></b><span>Battery capacity</span></div>
+        <div class="stat tilt"><b><i data-to="80">80</i><small>W</small></b><span>Wired and wireless charging</span></div>
+      </div>
+
+      <h3>The rest of the spec sheet</h3>
+      <dl>
+        <div><dt>Size</dt><dd>163.03 × 75.96 × 8.55 mm</dd></div>
+        <div><dt>Weight</dt><dd>223 g</dd></div>
+        <div><dt>Protection</dt><dd>IP68 and IP69</dd></div>
+        <div><dt>Software</dt><dd>REDMAGIC OS 12, based on Android 17</dd></div>
+        <div><dt>Wireless</dt><dd>Wi-Fi 7, Bluetooth 6.0, NFC</dd></div>
+        <div><dt>Port</dt><dd>USB-C 3.2 Gen 2 with DisplayPort</dd></div>
+        <div><dt>Unlock</dt><dd>3D ultrasonic fingerprint</dd></div>
+        <div><dt>Glass</dt><dd>Gorilla Glass 7i, front and back</dd></div>
+      </dl>
+
+      <h3>About this project</h3>
+      <p class="small">A scroll-driven 3D product page for the RedMagic 12 Pro, made as an assignment. The 3D phone is drawn in code with WebGL and no 3D library. The layers, parts and cards react to your pointer, scroll and taps.</p>
+      <ul class="made" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>WebGL</li><li>Scroll animation</li><li>Click to inspect parts</li></ul>
+
+      <p class="small">Fan-made concept page. Not affiliated with or endorsed by REDMAGIC or nubia. Specs checked 5 December 2026 against
+        <a href="https://global.redmagic.gg/pages/redmagic-12-pro-launch" target="_blank" rel="noopener">REDMAGIC's product page</a>,
+        <a href="https://www.gsmarena.com/zte_nubia_redmagic_12_pro_5g-15012.php" target="_blank" rel="noopener">GSMArena</a> and
+        <a href="https://www.techrepublic.com/article/news-redmagic-12-pro-global-price-specs/" target="_blank" rel="noopener">TechRepublic</a>.</p>
+      <p style="margin-top:18px"><button class="btn" data-go="0">Back to the top</button></p>
+    </div>
+  </section>
+</main>
+
+<div class="vig" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="hint" aria-hidden="true">Scroll</div>
+<div class="cur" id="cur" aria-hidden="true"></div>
+<div class="curdot" id="curdot" aria-hidden="true"></div>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <button class="btn primary mclose" id="mClose">Close</button>
+  <h2 id="mTitle">Jump to a slide</h2>
+  <nav id="mnav" aria-label="All slides"></nav>
+</div>
+<div class="spots" id="spots"></div>
+<div class="ibg" id="ibg" aria-hidden="true"></div>
+<aside class="inspect" id="inspect" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+  <div class="row ibar"><button class="btn primary" id="iClose">Close</button><button class="btn" id="iPrev">Previous part</button><button class="btn" id="iNext">Next part</button></div>
+  <h2 id="iTitle"></h2>
+  <p id="iDesc"></p>
+  <dl id="iFacts"></dl>
+  <p class="small">The 3D shape is an illustration. Drag it to turn it.</p>
+</aside>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const PI = Math.PI;
+
+/* ---------- page state and UI ---------- */
+const secs = $$('.slide'), ghosts = $$('#ghost span');
+const S = { insp: null, hot: null, pinned: null, turbo: false, finish: 0, fire: [0, 0], mx: 0, my: 0, drag: 0, dragging: false, p: 0, active: -1 };
+let centers = [];
+
+/* ---------- cursor ring and light ---------- */
+const bd = $('.backdrop'), cur = $('#cur'), dot = $('#curdot');
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let tx = 0, ty = 0, cx = 0, cy = 0, seen = false;
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    tx = e.clientX; ty = e.clientY;
+    if (!seen) { seen = true; cx = tx; cy = ty; cur.classList.add('on'); dot.classList.add('on'); }
+    cur.classList.toggle('big', !!(e.target.closest && e.target.closest('button, a, input, .layer, .spot, .tile')));
+    bd.style.setProperty('--cx', tx + 'px'); bd.style.setProperty('--cy', ty + 'px');
+  });
+  addEventListener('pointerdown', () => cur.classList.add('down'));
+  addEventListener('pointerup', () => cur.classList.remove('down'));
+  document.documentElement.addEventListener('mouseleave', () => { cur.classList.remove('on'); dot.classList.remove('on'); seen = false; });
+  (function loop() {
+    cx = lerp(cx, tx, .2); cy = lerp(cy, ty, .2);
+    cur.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    dot.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ---------- optional sound, made on the fly (off until you turn it on) ---------- */
+const SND = {
+  ctx: null, on: false,
+  init() {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    const c = this.ctx = new C(), out = c.createGain(); out.gain.value = .6; out.connect(c.destination); this.out = out;
+    const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = buf;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8;
+    const g = c.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(out); src.start();
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+    const og = c.createGain(); og.gain.value = 0; o.connect(lp); lp.connect(og); og.connect(out); o.start();
+    Object.assign(this, { bp, g, o, og });
+    return true;
+  },
+  fan(active, speed) {
+    if (!this.on) return;
+    const t = this.ctx.currentTime;
+    this.g.gain.setTargetAtTime(active ? .03 + speed * .11 : 0, t, .15);
+    this.og.gain.setTargetAtTime(active ? .004 + speed * .02 : 0, t, .15);
+    this.bp.frequency.setTargetAtTime(500 + speed * 2600, t, .1);
+    this.o.frequency.setTargetAtTime(50 + speed * 260, t, .1);
+  },
+  tone(f1, f2, dur, vol) {
+    if (!this.on) return;
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .02);
+  },
+  blip(open) { this.tone(open ? 520 : 420, open ? 980 : 240, .18, .06); },
+  click() { this.tone(190, 55, .12, .16); },
+  whoosh(up) {
+    if (!this.on) return;
+    const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(up ? 250 : 3200, t); f.frequency.exponentialRampToValueAtTime(up ? 3200 : 250, t + 1.3);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .35); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+    s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + 1.6);
+  }
+};
+$('#snd').onclick = e => {
+  try {
+    if (!SND.ctx && !SND.init()) return;
+    SND.on = !SND.on;
+    if (SND.on) SND.ctx.resume(); else { SND.on = true; SND.fan(false, 0); SND.on = false; SND.ctx.suspend(); }
+    e.currentTarget.setAttribute('aria-pressed', SND.on);
+    e.currentTarget.textContent = SND.on ? 'Sound on' : 'Sound off';
+    SND.blip(SND.on);
+  } catch (err) { /* sound is optional */ }
+};
+const measure = () => { centers = secs.map(s => s.offsetTop + Math.min(s.offsetHeight, innerHeight) / 2); };
+const rawProgress = () => {
+  const c = scrollY + innerHeight / 2;
+  if (c <= centers[0]) return 0;
+  for (let i = 0; i < centers.length - 1; i++)
+    if (c < centers[i + 1]) return i + (c - centers[i]) / (centers[i + 1] - centers[i]);
+  return centers.length - 1;
+};
+const go = i => scrollTo({ top: secs[clamp(i, 0, secs.length - 1)].offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+
+secs.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = '<i></i><span>' + s.dataset.name + '</span>';
+  b.setAttribute('aria-label', 'Go to ' + s.dataset.name);
+  b.onclick = () => go(i);
+  $('#dots').appendChild(b);
+});
+$$('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+
+/* ---------- menu: jump to any slide ---------- */
+const menuBtn = $('#menuBtn'); let menuFrom = null;
+secs.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.dataset.n = i + 1; b.style.setProperty('--c', s.dataset.accent); b.textContent = s.dataset.name;
+  b.onclick = () => { closeMenu(); go(i); };
+  $('#mnav').appendChild(b);
+});
+function openMenu() {
+  S.menu = true; menuFrom = document.activeElement;
+  root.classList.add('menu-open'); root.style.overflow = 'hidden'; $('main').inert = true;
+  menuBtn.setAttribute('aria-expanded', 'true');
+  $$('#mnav button').forEach((b, i) => b.setAttribute('aria-current', i === S.active));
+  setTimeout(() => { const cur = $('#mnav button[aria-current="true"]'); if (S.menu && cur) cur.focus({ preventScroll: true }); }, 380);
+  SND.blip(true);
+}
+function closeMenu() {
+  if (!S.menu) return;
+  S.menu = false; root.classList.remove('menu-open'); root.style.overflow = ''; $('main').inert = false;
+  menuBtn.setAttribute('aria-expanded', 'false');
+  if (menuFrom && menuFrom.focus) menuFrom.focus({ preventScroll: true });
+  SND.blip(false);
+}
+menuBtn.onclick = () => S.menu ? closeMenu() : openMenu();
+$('#mClose').onclick = closeMenu;
+$('#menu').addEventListener('click', e => { if (e.target === $('#menu')) closeMenu(); });
+addEventListener('keydown', e => { if (S.menu && e.key === 'Escape') closeMenu(); });
+
+function countUp() {
+  if (reduce) return;
+  $$('.stat i').forEach(el => {
+    const to = +el.dataset.to, t0 = performance.now(), run = (el._r = (el._r || 0) + 1);
+    (function step(now) {
+      if (el._r !== run) return;
+      const k = clamp((now - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(to * e).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+
+function decode(el) {
+  if (reduce) return;
+  const text = el.dataset.text || (el.dataset.text = el.textContent);
+  el.setAttribute('aria-label', text);
+  const t0 = performance.now(), run = (el._run = (el._run || 0) + 1);
+  (function step(now) {
+    if (el._run !== run) return;
+    const k = (now - t0) / 650;
+    if (k >= 1) { el.textContent = text; return; }
+    el.textContent = [...text].map((ch, i) => {
+      if (i / text.length < k || !/[a-z0-9]/i.test(ch)) return ch;
+      const set = /\d/.test(ch) ? '0123456789' : /[A-Z]/.test(ch) ? 'ABCDEFGHKNPRSTUVXZ' : 'abcdeghnopqrsuvxz';
+      return set[Math.random() * set.length | 0];
+    }).join('');
+    requestAnimationFrame(step);
+  })(t0);
+}
+
+$$('.tilt').forEach(el => {
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', x * 100 + '%'); el.style.setProperty('--my', y * 100 + '%');
+    if (!reduce) { el.style.setProperty('--tx', (0.5 - y) * 11 + 'deg'); el.style.setProperty('--ty', (x - 0.5) * 9 + 'deg'); }
+  });
+  el.addEventListener('pointerleave', () => { el.style.removeProperty('--tx'); el.style.removeProperty('--ty'); });
+});
+$$('[data-part]').forEach(el => {
+  const on = () => S.hot = el.dataset.part, off = () => S.hot = null;
+  el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') off(); });
+  el.addEventListener('focus', on); el.addEventListener('blur', off);
+  el.addEventListener('click', () => {
+    const was = el.classList.contains('on');
+    $$('.chip.on').forEach(c => c.classList.remove('on'));
+    el.classList.toggle('on', !was); S.pinned = was ? null : el.dataset.part;
+    if (was) { S.hot = null; el.blur(); }
+  });
+});
+$('#turbo').onclick = e => {
+  S.turbo = !S.turbo;
+  e.currentTarget.setAttribute('aria-pressed', S.turbo);
+  e.currentTarget.textContent = S.turbo ? 'Slow the fan' : 'Spin up the fan';
+};
+const fire = i => { S.fire[i] = 1; SND.click(); };
+$$('[data-fire]').forEach(b => b.addEventListener('click', () => fire(+b.dataset.fire)));
+$$('[data-finish]').forEach(b => b.onclick = () => {
+  S.finish = +b.dataset.finish;
+  $$('[data-finish]').forEach(o => o.setAttribute('aria-pressed', o === b));
+});
+addEventListener('keydown', e => {
+  if (S.insp || S.menu || e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'q') fire(0); else if (k === 'e') fire(1);
+  else if (k === 'arrowright') go(S.active + 1); else if (k === 'arrowleft') go(S.active - 1);
+});
+let lastX = 0;
+addEventListener('pointerdown', e => {
+  if (!e.target.matches('section, .panel, main, body')) return;
+  S.dragging = true; lastX = e.clientX; document.body.style.userSelect = 'none';
+});
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch') { S.mx = e.clientX / innerWidth * 2 - 1; S.my = e.clientY / innerHeight * 2 - 1; }
+  if (S.dragging) { S.drag += (e.clientX - lastX) * 0.009; lastX = e.clientX; }
+});
+const endDrag = () => { S.dragging = false; document.body.style.userSelect = ''; };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+function updatePage(p) {
+  const active = Math.round(rawProgress());
+  if (active !== S.active) {
+    S.active = active; S.drag = S.drag % (2 * PI); S.pinned = null; S.hot = null;
+    $$('.chip.on').forEach(c => c.classList.remove('on'));
+    $$('#dots button').forEach((b, i) => b.setAttribute('aria-current', i === active));
+    $('#count').textContent = (active + 1) + ' / ' + secs.length;
+    root.style.setProperty('--acc', secs[active].dataset.accent);
+    if (active === secs.length - 1) countUp();
+    root.style.setProperty('--gx', secs[active].matches('.right, .specs') ? '28%' : secs[active].matches('.bottom') ? '50%' : '72%');
+    const h = secs[active].querySelector('h1, h2'); if (h) decode(h);
+  }
+  secs.forEach((s, i) => {
+    const d = clamp(i - p, -1, 1);
+    if (Math.abs(i - p) < 1.6) {
+      s.style.setProperty('--d', reduce ? 0 : d.toFixed(3));
+      s.style.setProperty('--a', (1 - Math.max(0, Math.abs(d) - 0.12) * 0.9).toFixed(3));
+    }
+    const g = ghosts[i], o = clamp(1 - Math.abs(i - p) * 1.5);
+    g.style.opacity = o;
+    if (o > 0) g.style.transform = 'translate(-50%,-50%) translateX(' + (reduce ? 0 : (i - p) * 70) + 'vw)';
+  });
+  document.body.classList.toggle('scrolled', scrollY > 40);
+  const max = root.scrollHeight - innerHeight;
+  $('#bar').style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+  root.style.setProperty('--gy', (-scrollY * 0.18 % 56).toFixed(1) + 'px');
+}
+
+measure(); addEventListener('resize', measure); addEventListener('load', measure);
+if (document.fonts) document.fonts.ready.then(measure);
+
+/* ---------- layers slide: smooth assemble and take apart ---------- */
+(() => {
+  const AT = 7, stage = $('#stage'), rig = $('#rig'), slide = stage.closest('.slide'), range = $('#lRange'), toggle = $('#lToggle');
+  const items = $$('.layer').map((el, i) => {
+    const [x, y, w, h] = el.dataset.box.split(',').map(Number);
+    return { el, i, x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+  });
+  let W = 0, H = 0, small = false, k = 0, manual = null, scrubbing = false, picked = null, pinned = null, last = performance.now(), look = [0, 0], wasOpen = false;
+
+  function size() {
+    small = innerWidth <= 860 || (innerWidth < innerHeight && innerWidth <= 1100);
+    const room = slide.clientWidth - (small ? 36 : Math.min(160, innerWidth * .1));
+    if (small) { W = Math.min(room, 520); H = Math.max(230, Math.min(innerHeight * .46, 460)); }
+    else { H = Math.max(200, Math.min(innerHeight * .44, Math.min(room, 1100) * .406)); W = H / .406; }
+    stage.style.width = W + 'px'; stage.style.height = H + 'px';
+    items.forEach(l => {
+      l.el.style.width = l.w + 'px'; l.el.style.height = l.h + 'px';
+      // taken apart: as in the picture on wide screens, in two rows on phones
+      if (small) {
+        const col = [0, 1, 2, 3, .5, 0, 1, 2, 3][l.i], row = [0, 0, 0, 0, .5, 1, 1, 1, 1][l.i];
+        const s = Math.min(W / 4 * .92 / 84, H / 2 * .94 / 301);
+        l.open = { x: W / 4 * (col + .5), y: H / 2 * (row + .5) + (l.i === 4 ? 0 : (l.cy - 198) * s * .3), s };
+      } else {
+        const s = Math.min(W / 741, H / 301);
+        l.open = { x: (l.cx - 89) * s, y: H / 2 + (l.cy - 198) * s, s };
+      }
+      // assembled: every layer in the middle, with the picture's perspective taken out
+      const full = 301 - (l.cx - 122) / 670 * 53, s = H * (small ? .74 : .96) / full;
+      l.shut = { x: W / 2, y: H / 2 + (l.cy - 198) * s, s };
+      l.el.style.setProperty('--inv', (1 / Math.max(.4, l.open.s)).toFixed(3));
+    });
+  }
+  size(); addEventListener('resize', size);
+
+  const show = l => {
+    picked = l;
+    items.forEach(o => o.el.classList.toggle('sel', o === l));
+    stage.classList.toggle('picking', !!l);
+    $('#lName').textContent = l ? l.el.dataset.name : 'Nine layers';
+    $('#lText').textContent = l ? l.el.dataset.text : 'Point at or tap a layer to see what it is.';
+  };
+  items.forEach(l => {
+    l.el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(l); });
+    l.el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') show(pinned); });
+    l.el.addEventListener('focus', () => show(l));
+    l.el.addEventListener('click', () => { pinned = pinned === l ? null : l; show(pinned); });
+  });
+  toggle.onclick = () => { manual = (manual === null ? k > .5 : manual > .5) ? 0 : 1; scrubbing = false; };
+  range.addEventListener('input', () => { manual = range.value / 100; scrubbing = true; });
+  range.addEventListener('change', () => { scrubbing = false; });
+
+  const inOut = v => v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+  (function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+    const away = Math.abs(rawProgress() - AT);
+    if (away > .6) { manual = null; if (pinned) { pinned = null; show(null); } }
+    if (away > 1.3) { k = 0; return; }
+    const goal = manual !== null ? manual : away < .3 ? 1 : 0;
+    if ((goal > .5) !== wasOpen) { wasOpen = goal > .5; SND.whoosh(wasOpen); }
+    if (reduce) k = goal;
+    else if (scrubbing) k = lerp(k, goal, 1 - Math.pow(.7, dt * 60));
+    else k += clamp(goal - k, -dt / 1.9, dt / 1.9);      // about two seconds end to end
+    if (!scrubbing) range.value = Math.round(k * 100);
+    toggle.textContent = goal > .5 ? 'Assemble' : 'Take apart';
+    stage.style.setProperty('--k', k.toFixed(3));
+
+    look = [lerp(look[0], reduce ? 0 : S.mx, .06), lerp(look[1], reduce ? 0 : S.my, .06)];
+    const idle = reduce ? 0 : Math.sin(now / 1400);
+    rig.style.transform = 'rotateY(' + (lerp(-30, 0, inOut(k)) + look[0] * 9 + idle * 2.5).toFixed(2) + 'deg) rotateX(' + (-look[1] * 5).toFixed(2) + 'deg)';
+
+    items.forEach(l => {
+      // outer layers start first, so the stack opens like a fan
+      const wait = (1 - Math.abs(l.i - 4) / 4) * .3, q = inOut(clamp((k - wait) / .7));
+      const x = lerp(l.shut.x, l.open.x, q), y = lerp(l.shut.y, l.open.y, q), s = lerp(l.shut.s, l.open.s, q);
+      const lift = l === picked ? -12 : Math.sin(now / 900 + l.i * .7) * 4 * q * (reduce ? 0 : 1);
+      const z = (4 - l.i) * lerp(small ? 12 : 17, 3, q);
+      l.el.style.transform = 'translate3d(' + (x - l.w * s / 2).toFixed(2) + 'px,' + (y - l.h * s / 2 + lift).toFixed(2) + 'px,' + z.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    });
+  })(last);
+})();
+
+/* ---------- 3D: small hand-written WebGL renderer ---------- */
+const canvas = $('#gl');
+const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+if (!gl) {
+  root.classList.add('no-gl');
+  (function loop() { S.p = rawProgress(); updatePage(S.p); requestAnimationFrame(loop); })();
+  return;
+}
+
+const M = {
+  id: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3]; return o; },
+  chain(...m) { return m.reduce(M.mul); },
+  tr(x, y, z) { const m = M.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  sc(s) { const m = M.id(); m[0] = m[5] = m[10] = s; return m; },
+  rx(a) { const c = Math.cos(a), s = Math.sin(a), m = M.id(); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+  ry(a) { const c = Math.cos(a), s = Math.sin(a), m = M.id(); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+  rz(a) { const c = Math.cos(a), s = Math.sin(a), m = M.id(); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; },
+  persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), m = new Float32Array(16); m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; }
+};
+
+function program(vs, fs, attrs) {
+  const p = gl.createProgram();
+  [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  });
+  attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+  const u = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u, n: attrs.length };
+}
+const use = pr => { gl.useProgram(pr.p); for (let i = 0; i < 3; i++) i < pr.n ? gl.enableVertexAttribArray(i) : gl.disableVertexAttribArray(i); };
+
+const main = program(
+`attribute vec3 aP,aN; attribute vec2 aU; uniform mat4 uVP,uM; varying vec3 vN,vW,vL; varying vec2 vU;
+void main(){ vec4 w=uM*vec4(aP,1.); vW=w.xyz; vL=aP; vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aN; vU=aU; gl_Position=uVP*w; }`,
+`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vN,vW,vL; varying vec2 vU;
+uniform vec3 uColor,uEmis,uKey; uniform float uMetal,uAlpha,uMode,uTime,uGloss,uBands; uniform sampler2D uMap;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+// a small photo studio: top softbox, two tall strips, colored rim lights and a key light that follows the cursor
+vec3 env(vec3 r,float rough){
+  float w=.02+rough*.35;
+  vec3 c=mix(vec3(.012,.016,.035),vec3(.14,.19,.30),smoothstep(-.4,.95,r.y));
+  c+=vec3(.95,.97,1.)*smoothstep(.78-w,.78+w,r.y)*(1.-smoothstep(.45,.75,abs(r.x)))*(1.2-rough*.7);
+  float s1=(1.-smoothstep(0.,w+.03,abs(r.x+.62+.08*sin(uTime*.25))))*(1.-smoothstep(.7,1.,abs(r.y)));
+  float s2=(1.-smoothstep(0.,w+.02,abs(r.x-.7)))*(1.-smoothstep(.6,.95,abs(r.y)));
+  c+=vec3(.9,.95,1.)*s1*.95+vec3(1.,.9,.8)*s2*.6;
+  float sh=mix(14.,3.,rough);
+  c+=vec3(.1,.8,1.)*pow(max(dot(r,normalize(vec3(-1.,.15,.25))),0.),sh)*1.1;
+  c+=vec3(1.,.14,.32)*pow(max(dot(r,normalize(vec3(1.,-.1,.2))),0.),sh)*1.1;
+  c+=vec3(1.,.97,.92)*pow(max(dot(r,normalize(uKey)),0.),mix(90.,8.,rough))*1.6;
+  return c;
+}
+void main(){
+  vec3 V=normalize(vec3(0.,0.,8.5)-vW); vec3 N=normalize(vN); if(dot(N,V)<0.) N=-N;
+  float nv=max(dot(N,V),0.); float fr=pow(1.-nv,4.); float f5=pow(1.-nv,5.); vec3 R=reflect(-V,N);
+  float d=max(dot(N,normalize(vec3(.3,.55,.8))),0.);
+  float a=uAlpha; vec3 col; vec3 base=uColor;
+  if(uMode>4.5){ col=uEmis; }
+  else if(uMode>3.5){
+    float pulse=pow(.5+.5*sin(vU.x*13.-uTime*6.),4.);
+    vec3 c=mix(uColor,uEmis,.5+.5*sin(vU.x*2.6-uTime*1.8));
+    col=c*(.55+.85*pulse)+env(R,.3)*.2;
+  } else if(uMode>2.5){
+    a=uAlpha+fr*.3;
+    vec3 refl=env(R,.18)*(.06+fr*.6);
+    gl_FragColor=vec4(uColor*a+refl+uEmis, a+fr*.1); return;
+  } else if(uMode>1.5){
+    col=texture2D(uMap,vU).rgb*uColor+env(R,.05)*(.03+(.04+.96*f5)*.6);
+  } else {
+    if(uMode>.5) base*=texture2D(uMap,vU).rgb;
+    vec3 F0=mix(vec3(.04),clamp(base*2.2+.06,0.,1.),uMetal);
+    vec3 Fv=F0+(vec3(1.)-F0)*f5;
+    float rough=1.-uGloss;
+    float streak=hash(vec2(floor(vL.x*320.),floor(vL.y*5.)));
+    float brush=mix(1.,.8+.4*streak,uMetal*(1.-uGloss*.5));
+    vec3 diff=base*(1.-uMetal)*(.25+.85*d);
+    vec3 e=env(R,rough);
+    col=diff+e*Fv*brush+e*fr*.22*(1.-uMetal)+uEmis;
+    float band=uBands*step(abs(abs(vL.y)-1.17),.016)*step(.7,abs(vL.x));
+    col=mix(col,vec3(.01,.012,.02),band*.9);
+  }
+  gl_FragColor=vec4(col*a,a);
+}`, ['aP', 'aN', 'aU']);
+
+const glowP = program(
+`attribute vec2 aC; uniform vec4 uP; uniform vec2 uS; varying vec2 v; void main(){ v=aC; gl_Position=uP+vec4(aC*uS*uP.w,0.,0.); }`,
+`precision mediump float; varying vec2 v; uniform vec3 uCol; uniform float uI;
+void main(){ float f=pow(max(0.,1.-length(v)),2.)*uI; gl_FragColor=vec4(uCol*f,f*.3); }`, ['aC']);
+
+const dust = program(
+`attribute vec4 aS; uniform mat4 uVP; uniform float uT,uScroll,uDpr; varying float vA,vH;
+void main(){ vec3 p=aS.xyz; p.y=mod(p.y+uT*.14*(.4+aS.w)+uScroll*(.35+aS.w)+4.5,9.)-4.5;
+gl_Position=uVP*vec4(p,1.); gl_PointSize=(1.+aS.w*2.6)*uDpr; vA=.2+.55*aS.w; vH=fract(aS.w*7.31); }`,
+`precision mediump float; varying float vA,vH;
+void main(){ float f=smoothstep(.5,.1,length(gl_PointCoord-.5))*vA; vec3 c=vH<.7?vec3(.35,.85,1.):vec3(1.,.3,.5); gl_FragColor=vec4(c*f,f*.6); }`, ['aS']);
+
+/* geometry */
+function Geo() {
+  const g = { p: [], n: [], t: [], i: [] };
+  g.v = (x, y, z, nx, ny, nz, u = 0, v = 0) => { g.p.push(x, y, z); g.n.push(nx, ny, nz); g.t.push(u, v); return g.p.length / 3 - 1; };
+  g.tri = (a, b, c) => g.i.push(a, b, c);
+  g.quad = (a, b, c, d) => g.i.push(a, b, c, a, c, d);
+  return g;
+}
+function upload(g) {
+  const buf = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
+  return { p: buf(gl.ARRAY_BUFFER, new Float32Array(g.p)), n: buf(gl.ARRAY_BUFFER, new Float32Array(g.n)), t: buf(gl.ARRAY_BUFFER, new Float32Array(g.t)), i: buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.i)), count: g.i.length };
+}
+const build = fn => { const g = Geo(); fn(g); return upload(g); };
+function outline(w, h, r, seg = 10) {
+  const o = [], cx = [w/2-r, -w/2+r, -w/2+r, w/2-r], cy = [h/2-r, h/2-r, -h/2+r, -h/2+r];
+  for (let k = 0; k < 4; k++) for (let i = 0; i <= seg; i++) { const a = (k + i / seg) * PI / 2; o.push({ cx: cx[k], cy: cy[k], nx: Math.cos(a), ny: Math.sin(a) }); }
+  return o;
+}
+function rim(g, w, h, d, r, b, ox = 0, oy = 0, oz = 0) {
+  const o = outline(w, h, r);
+  const prof = [[b, d/2, 0, 1], [b*.29, d/2-b*.29, .707, .707], [0, d/2-b, 1, 0], [0, -d/2+b, 1, 0], [b*.29, -d/2+b*.29, .707, -.707], [b, -d/2, 0, -1]];
+  const rows = prof.map(([ins, z, nr, nz]) => o.map(q => g.v(ox + q.cx + q.nx*(r-ins), oy + q.cy + q.ny*(r-ins), oz + z, q.nx*nr, q.ny*nr, nz)));
+  for (let k = 0; k < rows.length - 1; k++) for (let i = 0; i < o.length; i++) { const j = (i + 1) % o.length; g.quad(rows[k][i], rows[k+1][i], rows[k+1][j], rows[k][j]); }
+}
+function face(g, w, h, r, z, dir, ox = 0, oy = 0) {
+  const o = outline(w, h, r), c = g.v(ox, oy, z, 0, 0, dir, .5, .5);
+  const ids = o.map(q => { const x = q.cx + q.nx*r, y = q.cy + q.ny*r; return g.v(ox+x, oy+y, z, 0, 0, dir, dir > 0 ? x/w + .5 : .5 - x/w, y/h + .5); });
+  for (let i = 0; i < ids.length; i++) g.tri(c, ids[i], ids[(i + 1) % ids.length]);
+}
+function slab(g, w, h, d, r, b, x, y, z) { rim(g, w, h, d, r, b, x, y, z); face(g, w-2*b, h-2*b, r-b, z+d/2, 1, x, y); face(g, w-2*b, h-2*b, r-b, z-d/2, -1, x, y); }
+const disc = (g, rad, d, x, y, z) => slab(g, rad*2, rad*2, d, rad, Math.min(rad*.2, d*.3), x, y, z);
+function torus(g, R, r, x, y, z, segs = 72, sides = 10) {
+  const base = g.p.length / 3;
+  for (let i = 0; i <= segs; i++) for (let j = 0; j <= sides; j++) {
+    const a = i / segs * 2*PI, c = j / sides * 2*PI, cc = Math.cos(c);
+    g.v(x + (R + r*cc)*Math.cos(a), y + (R + r*cc)*Math.sin(a), z + r*Math.sin(c), cc*Math.cos(a), cc*Math.sin(a), Math.sin(c), i / segs * 2*PI*R, j / sides);
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < sides; j++) { const a = base + i*(sides+1) + j, b = a + sides + 1; g.quad(a, b, b+1, a+1); }
+}
+function tube(g, ctrl, r, z) {
+  const pts = [], n = ctrl.length;
+  for (let i = 0; i < n; i++) for (let s = 0; s < 12; s++) {
+    const t = s / 12, [p0, p1, p2, p3] = [-1, 0, 1, 2].map(k => ctrl[(i + k + n) % n]);
+    pts.push([0, 1].map(a => .5 * (2*p1[a] + (-p0[a]+p2[a])*t + (2*p0[a]-5*p1[a]+4*p2[a]-p3[a])*t*t + (-p0[a]+3*p1[a]-3*p2[a]+p3[a])*t*t*t)));
+  }
+  const sides = 10, rows = []; let len = 0;
+  for (let i = 0; i <= pts.length; i++) {
+    const p = pts[i % pts.length], a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length];
+    let tx = b[0]-a[0], ty = b[1]-a[1]; const l = Math.hypot(tx, ty); tx /= l; ty /= l;
+    if (i) { const q = pts[i - 1]; len += Math.hypot(p[0]-q[0], p[1]-q[1]); }
+    const row = [];
+    for (let j = 0; j <= sides; j++) { const c = j / sides * 2*PI, nx = -ty*Math.cos(c), ny = tx*Math.cos(c), nz = Math.sin(c); row.push(g.v(p[0]+nx*r, p[1]+ny*r, z+nz*r, nx, ny, nz, len, j / sides)); }
+    rows.push(row);
+  }
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < sides; j++) g.quad(rows[i][j], rows[i+1][j], rows[i+1][j+1], rows[i][j+1]);
+}
+
+/* the phone. X(u) places things as seen from the back */
+const W = 1.52, H = 3.26, D = .18, R = .15;
+const X = u => -u;
+const FAN = [X(.24), .64], CAM1 = [X(-.43), 1.28], CAM2 = [X(-.43), .9];
+const mesh = {
+  frame: build(g => rim(g, W, H, D, R, .035)),
+  bezel: build(g => face(g, W-.07, H-.07, R-.035, D/2, 1)),
+  screen: build(g => face(g, W-.12, H-.13, R-.06, D/2+.003, 1)),
+  plate: build(g => face(g, W-.07, H-.07, R-.035, -.028, -1)),
+  glass: build(g => face(g, W-.06, H-.06, R-.03, -D/2-.002, -1)),
+  buttons: build(g => { slab(g, .036, .46, .06, .016, .007, -W/2-.008, .55, 0); }),
+  power: build(g => { slab(g, .036, .24, .06, .016, .007, W/2+.008, .12, 0); }),
+  trigL: build(g => slab(g, .042, .5, .085, .02, .008, W/2+.008, 1.12, 0)),
+  trigR: build(g => slab(g, .042, .5, .085, .02, .008, W/2+.008, -1.12, 0)),
+  port: build(g => { slab(g, .24, .028, .055, .013, .005, 0, -H/2-.002, 0); [-.45,-.38,-.31,.31,.38,.45].forEach(x => slab(g, .03, .02, .03, .009, .003, x, -H/2-.001, 0)); slab(g, .06, .02, .06, .0099, .003, .56, -H/2-.001, 0); }),
+  vc: build(g => face(g, 1.3, 1.5, .12, -.032, -1, 0, .42)),
+  battery: build(g => rim(g, 1.24, 1.1, .045, .08, .012, 0, -.92, -.052)),
+  batTop: build(g => face(g, 1.216, 1.076, .068, -.0745, -1, 0, -.92)),
+  soc: build(g => slab(g, .36, .36, .036, .035, .009, X(-.28), .28, -.05)),
+  die: build(g => slab(g, .19, .19, .008, .02, .002, X(-.28), .28, -.07)),
+  r5: build(g => slab(g, .18, .18, .03, .022, .007, X(-.45), -.15, -.048)),
+  g1: build(g => slab(g, .18, .18, .03, .022, .007, X(-.19), -.15, -.048)),
+  mem: build(g => slab(g, .3, .2, .028, .022, .007, X(.4), -.12, -.048)),
+  loopA: build(g => tube(g, [[-.58,.52],[-.3,.58],[-.03,.46],[.02,.18],[.2,-.02],[.58,.02],[.62,-.24],[.2,-.3],[-.25,-.31],[-.62,-.26],[-.63,.12]].map(([u,y]) => [X(u),y]), .024, -.062)),
+  loopB: build(g => tube(g, [[.24,1.12],[.58,1],[.68,.64],[.58,.27],[.24,.15],[-.1,.3],[-.2,.66],[-.14,1.1],[-.2,1.43],[.2,1.48],[.5,1.34],[.1,1.22]].map(([u,y]) => [X(u),y]), .02, -.058)),
+  fanBed: build(g => disc(g, .36, .014, FAN[0], FAN[1], -.04)),
+  fanRing: build(g => torus(g, .36, .03, FAN[0], FAN[1], -.066)),
+  fanLed: build(g => torus(g, .32, .008, FAN[0], FAN[1], -.082, 72, 6)),
+  blades: build(g => {
+    for (let k = 0; k < 11; k++) {
+      const a0 = k / 11 * 2*PI, rows = [];
+      for (let i = 0; i <= 8; i++) {
+        const u = i / 8, rad = .08 + .215*u, a = a0 + u*.75, w = .27 + .07*u;
+        rows.push([g.v(rad*Math.cos(a), rad*Math.sin(a), -.082, .35*Math.sin(a), -.35*Math.cos(a), -.94), g.v(rad*Math.cos(a+w), rad*Math.sin(a+w), -.052, .35*Math.sin(a+w), -.35*Math.cos(a+w), -.94)]);
+      }
+      for (let i = 0; i < 8; i++) g.quad(rows[i][0], rows[i+1][0], rows[i+1][1], rows[i][1]);
+    }
+    disc(g, .095, .036, 0, 0, -.07);
+  }),
+  camRing: build(g => [CAM1, CAM2].forEach(([x,y]) => torus(g, .14, .027, x, y, -.094))),
+  camBarrel: build(g => [CAM1, CAM2].forEach(([x,y]) => disc(g, .135, .06, x, y, -.062))),
+  lens: build(g => [CAM1, CAM2].forEach(([x,y]) => { disc(g, .074, .012, x, y, -.096); })),
+  lensRing: build(g => [CAM1, CAM2].forEach(([x,y]) => torus(g, .098, .006, x, y, -.095, 48, 6))),
+  flash: build(g => disc(g, .042, .016, X(-.17), 1.28, -.087)),
+  screws: build(g => [[-.65,1.5],[.65,1.5],[-.65,-.34],[.65,-.34],[-.65,-1.52],[.65,-1.52],[.65,.5]].forEach(([x,y]) => disc(g, .022, .012, x, y, -.04))),
+  orbit: build(g => torus(g, 2.05, .004, 0, 0, 0, 160, 4)),
+  arc: build(g => torus(g, .56, .007, 0, 0, 0, 96, 5))
+};
+
+/* canvas textures */
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+function texture(source) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  return t;
+}
+const [pc, p] = mk(512, 1100);
+p.fillStyle = '#272f42'; p.fillRect(0, 0, 512, 1100);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+p.lineWidth = 2;
+for (let i = 0; i < 190; i++) {
+  let x = rnd()*512 | 0, y = rnd()*1100 | 0;
+  p.strokeStyle = rnd() < .8 ? 'rgba(130,170,230,.28)' : 'rgba(80,230,255,.45)';
+  p.beginPath(); p.moveTo(x, y);
+  for (let s = 0; s < 3; s++) { const l = 16 + rnd()*70; if (s % 2) { x += rnd() < .5 ? l : -l; } else y += rnd() < .5 ? l : -l; p.lineTo(x, y); }
+  p.stroke(); p.fillStyle = 'rgba(190,215,255,.5)'; p.fillRect(x-3, y-3, 6, 6);
+}
+const plateTex = texture(pc);
+const [bc, b] = mk(512, 452);
+b.fillStyle = '#161c2a'; b.fillRect(0, 0, 512, 452);
+b.strokeStyle = 'rgba(160,200,255,.35)'; b.lineWidth = 3; b.strokeRect(22, 22, 468, 408);
+b.fillStyle = '#eaf3ff'; b.textAlign = 'center';
+b.font = '700 104px "Chakra Petch", system-ui, sans-serif'; b.fillText('8,400', 256, 170);
+b.font = '600 40px "Chakra Petch", system-ui, sans-serif'; b.fillText('mAh', 256, 218);
+b.fillStyle = '#8fa3c6'; b.font = '30px system-ui, sans-serif'; b.fillText('80W wired and wireless', 256, 272);
+const batTex = texture(bc);
+
+const [sc, s] = mk(480, 1040);
+function paintScreen(t, land, hits) {
+  const w = land ? 1040 : 480, h = land ? 480 : 1040;
+  if (land) s.setTransform(0, 1, -1, 0, 480, 0); else s.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = s.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0b0f3a'); bg.addColorStop(.52, '#32104a'); bg.addColorStop(1, '#03162a');
+  s.fillStyle = bg; s.fillRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  for (let i = 0; i < 16; i++) {
+    const k = (i / 16 + t * .22) % 1, rad = 8 + Math.pow(k, 2.1) * Math.max(w, h) * .72, rot = t * .3 + i * .2;
+    s.strokeStyle = i % 3 ? 'rgba(53,228,255,' + k + ')' : 'rgba(255,58,92,' + k + ')'; s.lineWidth = 1 + k * 7; s.beginPath();
+    for (let j = 0; j <= 6; j++) { const a = rot + j * PI / 3; s[j ? 'lineTo' : 'moveTo'](cx + rad * Math.cos(a), cy + rad * Math.sin(a)); }
+    s.stroke();
+  }
+  s.fillStyle = '#fff'; s.textAlign = 'center';
+  if (land) {
+    s.strokeStyle = '#fff'; s.lineWidth = 3; s.beginPath(); s.arc(cx, cy, 34, 0, 2*PI);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y]) => { s.moveTo(cx + x*22, cy + y*22); s.lineTo(cx + x*58, cy + y*58); }); s.stroke();
+    s.font = '600 30px "Chakra Petch", system-ui, sans-serif'; s.fillText('185 Hz', cx, 52);
+    [[120, 'L', 0], [w - 120, 'R', 1]].forEach(([x, label, i]) => {
+      const f = hits[i];
+      s.fillStyle = 'rgba(255,58,92,' + (.18 + f * .8) + ')'; s.beginPath(); s.arc(x, 100, 52 + f * 16, 0, 2*PI); s.fill();
+      s.fillStyle = '#fff'; s.font = '700 52px "Chakra Petch", system-ui, sans-serif'; s.fillText(label, x, 118);
+      if (f > .05) { s.strokeStyle = 'rgba(255,235,150,' + f + ')'; s.lineWidth = 10 * f; s.beginPath(); s.moveTo(x, h - 60); s.lineTo(cx, cy); s.stroke(); }
+    });
+    s.fillStyle = 'rgba(61,255,176,.9)'; s.fillRect(40, h - 52, 250, 14);
+  } else {
+    s.font = '700 190px "Chakra Petch", system-ui, sans-serif'; s.fillText('185', cx, cy + 40);
+    s.font = '600 50px "Chakra Petch", system-ui, sans-serif'; s.fillText('Hz', cx, cy + 108);
+    s.font = '600 28px "Chakra Petch", system-ui, sans-serif'; s.textAlign = 'left'; s.fillText('Game mode', 42, 66);
+    s.strokeStyle = '#fff'; s.lineWidth = 3; s.strokeRect(384, 44, 52, 24); s.fillRect(389, 49, 36, 14);
+    for (let i = 0; i < 34; i++) { const v = 24 + 60 * Math.abs(Math.sin(i * .5 + t * 4) * Math.sin(i * .17 + t)); s.fillStyle = i % 2 ? '#35e4ff' : '#8f72ff'; s.fillRect(48 + i * 11.4, 940 - v, 6, v); }
+  }
+}
+paintScreen(0, false, [0, 0]);
+const screenTex = texture(sc);
+
+/* drawing */
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const N_DUST = 240, dustBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Array.from({ length: N_DUST }, () => [rnd()*14-7, rnd()*9-4.5, rnd()*5-4, rnd()]).flat()), gl.STATIC_DRAW);
+
+const Z = [0, 0, 0], KEY = [-.2, .55, .9];
+function draw(m, model, color, o = {}) {
+  const u = main.u;
+  gl.uniformMatrix4fv(u.uM, false, model);
+  gl.uniform3fv(u.uColor, color);
+  gl.uniform3fv(u.uEmis, o.e || Z);
+  gl.uniform1f(u.uMetal, o.m || 0);
+  gl.uniform1f(u.uAlpha, o.a === undefined ? 1 : o.a);
+  gl.uniform1f(u.uMode, o.mode || 0);
+  gl.uniform1f(u.uGloss, o.g === undefined ? .55 : o.g);
+  gl.uniform1f(u.uBands, o.bands || 0);
+  gl.uniform3fv(u.uKey, KEY);
+  if (o.tex) gl.bindTexture(gl.TEXTURE_2D, o.tex);
+  [[m.p, 3], [m.n, 3], [m.t, 2]].forEach(([buf, size], i) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0); });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i);
+  gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+}
+const mulC = (c, k) => [c[0]*k, c[1]*k, c[2]*k];
+const ICE = [.21,.89,1], EMBER = [1,.23,.36], VIOLET = [.56,.45,1], MINT = [.24,1,.69], WHITE = [.75,.86,1];
+
+/* one pose per slide: x,y in screen units (-1..1), s scale, rotations, explode */
+const KEYS = [
+  { x:.42,  y:-.02, s:1.08, rx:.08,  ry:PI-.52,   rz:-.16, ex:0,   m:{ y:.40, s:.58 } },
+  { x:-.40, y:-.10, s:1.28, rx:-.12, ry:PI-.55,   rz:.05,  ex:.62, m:{ y:.40, s:.62 } },
+  { x:.36,  y:-.22, s:1.38, rx:-.22, ry:PI+.68,   rz:-.05, ex:1,   m:{ y:.36, s:.64 } },
+  { x:-.40, y:0,    s:1.10, rx:.04,  ry:2*PI+.36, rz:.08,  ex:0,   m:{ y:.43, s:.55 } },
+  { x:0,    y:.30,  s:1.30, rx:.40,  ry:2*PI,     rz:PI/2, ex:0,   m:{ y:.46, s:.55 } },
+  { x:.40,  y:.34,  s:1.30, rx:-.1,  ry:3*PI+.42, rz:.03,  ex:.22, m:{ y:.45, s:.58 } },
+  { x:-.30, y:-.84, s:1.98, rx:.12,  ry:3*PI-.4,  rz:-.05, ex:0,   m:{ y:.27, s:.80 } },
+  { x:-1.6, y:0,    s:.90,  rx:.05,  ry:4*PI,     rz:-.3,  ex:0,   m:{ y:1.9, s:.50 } },
+  { x:-1.6, y:0,    s:.90,  rx:.05,  ry:4*PI,     rz:-.3,  ex:0,   m:{ y:1.9, s:.50 } },
+  { x:-1.6, y:0,    s:.90,  rx:.05,  ry:4*PI,     rz:-.3,  ex:0,   m:{ y:1.9, s:.50 } },
+  { x:-.55, y:0,    s:1.02, rx:.05,  ry:5*PI-.5,  rz:-.1,  ex:0,   m:{ y:.52, s:.50 } }
+];
+const FINISH = [
+  { frame:[.17,.19,.25], glass:[.04,.07,.13], plate:[.85,.9,1],     a:.17 },
+  { frame:[.72,.77,.85], glass:[.62,.7,.82],  plate:[1.9,1.95,2.1], a:.2 },
+  { frame:[.22,.48,.82], glass:[.06,.34,.72], plate:[.8,1.35,2.1],  a:.22 }
+];
+const fin = JSON.parse(JSON.stringify(FINISH[0]));
+const hl = {};
+['chip','r5','g1','mem','fan','loop','vc','screen','selfie','haptic','speakers','port','battery','wireless','cam1','cam2'].forEach(k => hl[k] = 0);
+
+let vw = 0, vh = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w !== vw || h !== vh) { vw = w; vh = h; canvas.width = w * dpr | 0; canvas.height = h * dpr | 0; measure(); }
+}
+
+
+/* ---------- clickable parts: extra detail meshes, info and detail view ---------- */
+Object.assign(mesh, {
+  vcRim: build(g => rim(g, 1.3, 1.5, .03, .12, .008, 0, .42, -.017)),
+  vcBack: build(g => face(g, 1.284, 1.484, .112, -.002, 1, 0, .42)),
+  batBack: build(g => face(g, 1.216, 1.076, .068, -.0295, 1, 0, -.92)),
+  pins: build(g => { for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) disc(g, .012, .008, X(-.28) - .13 + i*.052, .15 + j*.052, -.03); }),
+  socTag: build(g => face(g, .17, .17, .018, -.0747, -1, X(-.28), .28)),
+  r5Tag: build(g => face(g, .15, .15, .018, -.0637, -1, X(-.45), -.15)),
+  g1Tag: build(g => face(g, .15, .15, .018, -.0637, -1, X(-.19), -.15)),
+  memTag: build(g => face(g, .27, .17, .018, -.0627, -1, X(.4), -.12)),
+  dispRim: build(g => rim(g, W-.06, H-.06, .02, R-.03, .006, 0, 0, D/2-.01)),
+  dispBack: build(g => face(g, W-.07, H-.07, R-.035, D/2-.02, -1)),
+  edge: build(g => slab(g, 1.8, .36, .1, .16, .03, -.08, 0, -.12)),
+  shell: build(g => rim(g, .52, .19, .16, .094, .02, 0, 0, 0)),
+  cavity: build(g => face(g, .48, .15, .074, -.065, 1)),
+  tongue: build(g => slab(g, .33, .042, .12, .018, .006, 0, 0, -.01)),
+  jack: build(g => torus(g, .074, .024, .46, 0, -.045)),
+  trigBase: build(g => slab(g, 1.7, .26, .13, .11, .025, 0, 0, -.08)),
+  trigKeys: build(g => [-.47, .47].forEach(x => slab(g, .6, .16, .1, .075, .025, x, 0, .02))),
+  vcFace: build(g => face(g, 1.26, 1.46, .11, -.0328, -1, 0, .42)),
+  holes: build(g => { disc(g, .062, .02, .46, 0, -.075); for (let i = 0; i < 7; i++) disc(g, .026, .02, -.8 + i*.07, 0, -.065); })
+});
+const tag = (text, w = 256, h = 256) => {
+  const [c, x] = mk(w, h);
+  x.fillStyle = '#141a2a'; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(170,205,255,.6)'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28);
+  x.fillStyle = '#eef5ff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 ' + (text.length > 3 ? 62 : 96) + 'px "Chakra Petch", system-ui, sans-serif'; x.fillText(text, w / 2, h / 2);
+  return texture(c);
+};
+const vcTex = (() => {
+  const [c, x] = mk(512, 590);
+  const g = x.createLinearGradient(0, 0, 512, 590); g.addColorStop(0, '#c9824f'); g.addColorStop(.5, '#8d4a28'); g.addColorStop(1, '#b8713f');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 590);
+  x.strokeStyle = 'rgba(255,214,170,.55)'; x.lineWidth = 5;
+  [36, 74, 112].forEach(n => x.strokeRect(n, n, 512 - n * 2, 590 - n * 2));
+  x.fillStyle = 'rgba(60,24,8,.5)';
+  for (let i = 150; i < 372; i += 24) for (let j = 150; j < 450; j += 24) { x.beginPath(); x.arc(i, j, 6, 0, 2 * PI); x.fill(); }
+  return texture(c);
+})();
+const tags = { soc: tag('8 Elite'), r5: tag('R5'), g1: tag('G1'), mem: tag('RAM', 256, 160) };
+const label = (m, model, tex) => draw(m, model, [1.15, 1.15, 1.15], { mode: 1, tex });
+const small = (body, tagMesh, tex, color, glowColor) => m => { draw(body, m, color, { m: .6, e: mulC(glowColor, .1) }); label(tagMesh, m, tex); };
+
+const PARTS = [
+  { id: 'fan', key: 'fan', side: 'back', layer: .38, size: .76, c: [FAN[0], FAN[1], -.062], box: [.72, .72], spot: [FAN[0], FAN[1], -.09],
+    name: 'Turbofan', desc: 'A tiny fan inside the phone. It moves hot air out so the phone can keep its speed during long games.',
+    facts: [['Top speed', 'Up to 25,500 RPM'], ['Water rating', 'IPX8'], ['Part of', 'AquaCore Cooling System 3.0']],
+    draw(m) {
+      draw(mesh.fanBed, m, [.04,.05,.09], { m: .5 }); draw(mesh.fanRing, m, [.5,.56,.7], { m: .95 });
+      draw(mesh.fanLed, m, Z, { mode: 5, e: ICE });
+      draw(mesh.blades, M.chain(m, M.tr(FAN[0], FAN[1], 0), M.rz(fanAngle)), [.46,.55,.74], { m: .75, e: mulC(ICE, .08) });
+    } },
+  { id: 'chip', key: 'chip', side: 'back', layer: .17, size: .42, c: [X(-.28), .28, -.052], box: [.36, .36], spot: [X(-.28), .28, -.074],
+    name: 'Snapdragon 8 Elite Extreme Gen 6', desc: 'The main processor. It runs your games, apps and graphics.',
+    facts: [['Process', '2nm'], ['CPU', '2 cores up to 5.01GHz, 3 at 4.03GHz, 3 at 3.74GHz'], ['Graphics', 'Adreno 850'], ['Cooling', 'Liquid Metal 4.0']],
+    draw(m) { draw(mesh.soc, m, [.16,.18,.25], { m: .65 }); draw(mesh.die, m, [.5,.1,.16], { m: .5, e: mulC(EMBER, .35) }); label(mesh.socTag, m, tags.soc); draw(mesh.pins, m, [1,.76,.32], { m: .9 }); } },
+  { id: 'r5', key: 'r5', side: 'back', layer: .17, size: .21, c: [X(-.45), -.15, -.048], box: [.18, .18], spot: [X(-.45), -.15, -.065],
+    name: 'RedCore R5 gaming chip', desc: "REDMAGIC's own chip for gaming. It works alongside the main processor.",
+    facts: [['Made for', 'Gaming'], ['Brand', 'REDMAGIC'], ['Works with', 'Snapdragon processor and G1 display chip']],
+    draw: small(mesh.r5, mesh.r5Tag, tags.r5, [.2,.17,.34], VIOLET) },
+  { id: 'g1', key: 'g1', side: 'back', layer: .17, size: .21, c: [X(-.19), -.15, -.048], box: [.18, .18], spot: [X(-.19), -.15, -.065],
+    name: 'G1 display chip', desc: "REDMAGIC's first display control chip. It drives the fast screen while the front camera stays hidden underneath.",
+    facts: [['Refresh rate', 'Up to 185Hz'], ['Power', 'REDMAGIC says it uses 30% less'], ['Screen', 'Under-display camera design']],
+    draw: small(mesh.g1, mesh.g1Tag, tags.g1, [.13,.26,.33], ICE) },
+  { id: 'mem', key: 'mem', side: 'back', layer: .17, size: .34, c: [X(.4), -.12, -.048], box: [.3, .2], spot: [X(.4), -.12, -.065],
+    name: 'Memory and storage', desc: 'RAM keeps your games ready to run. Storage holds games, photos and videos.',
+    facts: [['RAM', '12GB or 16GB'], ['Storage', '256GB, 512GB or 1TB'], ['Storage type', 'UFS 4.1 Pro'], ['Memory card', 'No slot']],
+    draw: small(mesh.mem, mesh.memTag, tags.mem, [.17,.21,.3], ICE) },
+  { id: 'loop', key: 'loop', side: 'back', layer: .27, size: 1.85, c: [X(.025), .585, -.06], box: [1.3, 1.78], spot: [X(-.63), .11, -.085],
+    name: 'Dual-loop liquid cooling', desc: 'Liquid moves through two loops and carries heat away from the hottest parts. RGB light shows it working.',
+    facts: [['Loops', 'Two'], ['Lighting', 'RGB on the circular ring'], ['Part of', 'AquaCore Cooling System 3.0']],
+    draw(m) { draw(mesh.loopA, m, mulC(ICE, .85), { mode: 4, e: VIOLET }); draw(mesh.loopB, m, mulC(EMBER, .85), { mode: 4, e: [1,.55,.15] }); } },
+  { id: 'vc', key: 'vc', side: 'back', layer: .03, size: 1.56, c: [0, .42, -.017], box: [1.3, 1.5], spot: [X(.13), .07, -.04],
+    name: 'Vapor chamber', desc: 'A thin sealed plate with a little fluid inside. The fluid turns to vapor at hot spots and turns back to liquid where it is cooler, which spreads the heat.',
+    facts: [['Job', 'Spreads heat over a large area'], ['Size', 'Large, per REDMAGIC'], ['Part of', 'AquaCore Cooling System 3.0']],
+    draw(m) { [mesh.vcRim, mesh.vcBack].forEach(x => draw(x, m, [.72,.4,.24], { m: .75, e: [.05,.02,0] })); label(mesh.vcFace, m, vcTex); } },
+  { id: 'battery', key: 'battery', side: 'back', layer: .1, size: 1.32, c: [0, -.92, -.052], box: [1.24, 1.1], spot: [0, -1.12, -.08],
+    name: '8,400mAh battery', desc: 'A large silicon-carbon battery built for long gaming sessions.',
+    facts: [['Capacity', '8,400mAh'], ['Wired charging', 'Up to 80W'], ['Wireless charging', 'Up to 80W'], ['Reverse charging', '22.5W wired, also wireless'], ['Charger', 'Not in the box, apart from select offers']],
+    draw(m) { draw(mesh.battery, m, [.26,.31,.43], { m: .7 }); draw(mesh.batBack, m, [.2,.24,.34], { m: .7 }); label(mesh.batTop, m, batTex); } },
+  { id: 'cam', key: 'cam1', side: 'back', layer: .14, size: .78, c: [X(-.35), 1.09, -.08], box: [.46, .72], spot: [X(-.43), 1.09, -.11],
+    name: 'Rear cameras', desc: 'A stabilized main camera, plus an ultrawide for fitting more into the shot.',
+    facts: [['Main', '50MP, 1/1.56 inch, f/1.89, optical stabilization'], ['Ultrawide', '50MP, 1/2.87 inch, f/2.2'], ['Lens', '7P with anti-glare coating'], ['Video', 'Up to 8K at 30fps, 4K at 60fps']],
+    draw(m) {
+      draw(mesh.camBarrel, m, [.07,.09,.14], { m: .75 }); draw(mesh.camRing, m, [.5,.56,.68], { m: .95 }); draw(mesh.lensRing, m, [.5,.6,.85], { m: 1 });
+      draw(mesh.lens, m, [.06,.13,.38], { m: .95, e: [.02,.04,.14] }); draw(mesh.flash, m, [1,.9,.65], { m: .2, e: [.25,.2,.1] });
+    } },
+  { id: 'trig', key: null, side: 'any', layer: 0, size: 1.75, c: [0, 0, 0], box: null, spot: [W/2 + .03, 1.12, 0], rx: .6, ry: 0,
+    name: 'Shoulder triggers', desc: 'Touch-sensitive buttons on the side. With the phone held sideways they sit under your index fingers, so your thumbs stay free.',
+    facts: [['Touch sampling', '520Hz'], ['Buttons', 'Left and right'], ['Try it', 'Press Q or E on the triggers slide']],
+    draw(m) { draw(mesh.trigBase, m, [.2,.25,.38], { m: .85 }); draw(mesh.trigKeys, m, [.95,.15,.3], { m: .6, e: mulC(EMBER, .22 + .2 * Math.sin(time * 4)) }); } },
+  { id: 'screen', key: 'screen', side: 'front', layer: 0, size: 3.25, c: [0, 0, D/2], box: [W-.12, H-.13], spot: [0, -.35, D/2], rx: -.12, ry: 0,
+    name: '6.85 inch display', desc: 'A full screen with no notch or hole. The front camera sits underneath it.',
+    facts: [['Panel', 'BOE X11 AMOLED, 2688 × 1216'], ['Refresh rate', 'Up to 185Hz in compatible games'], ['Brightness', '1,900 nits global, 5,000 local peak'], ['Color', '100% DCI-P3, ΔE below 1'], ['Front camera', '16MP, under the display']],
+    draw(m) {
+      draw(mesh.dispRim, m, [.3,.35,.47], { m: .85 }); draw(mesh.dispBack, m, [.06,.08,.13], { m: .5 });
+      draw(mesh.bezel, m, [.008,.01,.016]); draw(mesh.screen, m, [1,1,1], { mode: 2, tex: screenTex });
+    } },
+  { id: 'port', key: 'port', side: 'any', layer: 0, size: 1.85, c: [-.08, 0, 0], box: null, spot: [0, -H/2, 0], rx: .42, ry: 0,
+    name: 'USB-C port and sound', desc: 'The bottom edge handles charging, data, video out and sound.',
+    facts: [['Port', 'USB-C 3.2 Gen 2'], ['Video out', 'DisplayPort'], ['Wired charging', 'Up to 80W'], ['Headphone jack', '3.5mm'], ['Speakers', 'Stereo, Dolby Atmos']],
+    draw(m) {
+      draw(mesh.edge, m, [.17,.2,.3], { m: .85 }); draw(mesh.shell, m, [.7,.76,.88], { m: .95 }); draw(mesh.cavity, m, [.01,.012,.02]);
+      draw(mesh.tongue, m, [.1,.45,.7], { m: .4, e: mulC(ICE, .2) }); draw(mesh.jack, m, [.7,.76,.88], { m: .95 }); draw(mesh.holes, m, [.012,.015,.025]);
+    } }
+];
+
+let pose = { rx: 0, ry: 0, rz: 0, s: 1 }, matrices = null, opener = null;
+PARTS.forEach((part, i) => {
+  const b = document.createElement('button');
+  b.className = 'spot'; b.dataset.id = part.id;
+  b.innerHTML = '<i></i><span>' + part.name + '</span>';
+  b.setAttribute('aria-label', 'Open details: ' + part.name);
+  b.addEventListener('pointerenter', () => S.hot = part.key);
+  b.addEventListener('pointerleave', () => S.hot = null);
+  b.onclick = () => { opener = b; openPart(i); };
+  $('#spots').appendChild(b); part.el = b;
+});
+
+const transform = (m, v) => [0, 1, 2, 3].map(r => m[r]*v[0] + m[4+r]*v[1] + m[8+r]*v[2] + m[12+r]);
+function openPart(i, from) {
+  i = (i + PARTS.length) % PARTS.length;
+  const part = PARTS[i];
+  if (!from && matrices) {
+    const w = transform(M.mul(matrices.base, M.tr(0, 0, -matrices.ex * part.layer)), [...part.c, 1]);
+    from = { x: w[0], y: w[1], z: w[2], s: pose.s, rx: pose.rx, ry: pose.ry, rz: pose.rz };
+  }
+  if (!S.insp) { opener = opener || document.activeElement; root.style.overflow = 'hidden'; $('main').inert = true; }
+  S.insp = { i, part, from, t0: performance.now(), spin: 0, tip: 0 };
+  SND.blip(true);
+  S.hot = S.pinned = null;
+  $('#iTitle').textContent = part.name;
+  $('#iDesc').textContent = part.desc;
+  $('#iFacts').innerHTML = part.facts.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('');
+  $('#inspect').scrollTop = 0;
+  root.classList.add('inspecting');
+  setTimeout(() => { if (S.insp && !$('#inspect').contains(document.activeElement)) $('#iClose').focus({ preventScroll: true }); }, 60);
+}
+function closePart() {
+  if (!S.insp) return;
+  S.insp = null; S.hot = null; SND.blip(false);
+  root.classList.remove('inspecting'); root.style.overflow = ''; $('main').inert = false;
+  if (opener && opener.focus) opener.focus({ preventScroll: true });
+  opener = null;
+}
+const step = d => openPart(S.insp.i + d, 'next');
+$('#iClose').onclick = closePart;
+$('#iPrev').onclick = () => step(-1);
+$('#iNext').onclick = () => step(1);
+addEventListener('keydown', e => {
+  if (!S.insp) return;
+  if (e.key === 'Escape') closePart();
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+});
+
+let turning = null;
+$('#ibg').addEventListener('pointerdown', e => { turning = [e.clientX, e.clientY]; });
+addEventListener('pointermove', e => {
+  if (!turning || !S.insp) return;
+  S.insp.spin += (e.clientX - turning[0]) * .011; S.insp.tip = clamp(S.insp.tip + (e.clientY - turning[1]) * .008, -1.4, 1.4);
+  turning = [e.clientX, e.clientY];
+});
+['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => turning = null));
+
+/* a plain click on the phone itself also opens the part under the pointer */
+let down = null;
+addEventListener('pointerdown', e => { down = e.target.matches('section, .panel, main, body') ? [e.clientX, e.clientY] : null; });
+addEventListener('pointerup', e => {
+  if (!down || S.insp || !matrices || !matrices.live || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+  let best = -1, bestArea = Infinity;
+  PARTS.forEach((part, i) => {
+    const q = part.quad; if (!q) return;
+    const side = q.map((a, k) => { const b = q[(k + 1) % 4]; return (b[0]-a[0])*(e.clientY-a[1]) - (b[1]-a[1])*(e.clientX-a[0]) > 0; });
+    if (!side.every(v => v === side[0])) return;
+    const area = Math.abs(q.reduce((n, a, k) => { const b = q[(k + 1) % 4]; return n + a[0]*b[1] - b[0]*a[1]; }, 0)) / 2;
+    if (area < bestArea) { best = i; bestArea = area; }
+  });
+  if (best >= 0) { opener = PARTS[best].el; openPart(best); }
+});
+
+/* each frame: keep the dots on their parts */
+function placeSpots(base, ex, VP, backness, live) {
+  matrices = { base, ex, live };
+  const active = secs[Math.max(0, S.active)], panel = active.querySelector('.panel').getBoundingClientRect();
+  PARTS.forEach(part => {
+    const m = M.mul(base, M.tr(0, 0, -ex * part.layer));
+    const seen = live && (part.side === 'any' ? Math.abs(backness) > .3 : part.side === 'back' ? backness > .45 : backness < -.45);
+    const to = v => { const c = transform(VP, transform(m, [...v, 1])); return [(c[0]/c[3]*.5 + .5) * vw, (.5 - c[1]/c[3]*.5) * vh]; };
+    part.quad = seen && part.box ? [[-1,-1], [1,-1], [1,1], [-1,1]].map(([a, b]) => to([part.c[0] + a*part.box[0]/2, part.c[1] + b*part.box[1]/2, part.c[2]])) : null;
+    let show = seen;
+    if (show) {
+      const [x, y] = to(part.spot);
+      show = x > 12 && x < vw - 40 && y > 58 && y < vh - 14 && !(x > panel.left - 6 && x < panel.right + 6 && y > panel.top - 6 && y < panel.bottom + 6);
+      if (show) part.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    }
+    part.el.classList.toggle('show', show);
+  });
+}
+
+/* the detail view: one part on its own, flying out of the phone */
+function drawPart(now, halfW, halfH, narrow, VP) {
+  const I = S.insp, part = I.part;
+  const room = narrow ? Math.min(halfH * .66, halfW * 1.45) : Math.min(halfH * 1.12, halfW * .76);
+  const to = { x: narrow ? 0 : -.42 * halfW, y: narrow ? .46 * halfH : 0, z: 0, s: room / part.size,
+    rx: (part.rx === undefined ? -.3 : part.rx) + I.tip, ry: (part.ry === undefined ? PI : part.ry) + Math.sin(time * .7) * .55 + I.spin, rz: part.rz || 0 };
+  const k = reduce ? 1 : 1 - Math.pow(1 - clamp((now - I.t0) / 750), 3);
+  const from = I.from && I.from !== 'next' ? I.from : { ...to, s: to.s * .35, ry: to.ry - 2.2 };
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const mix = n => lerp(from[n], to[n], k), turn = n => to[n] - wrap(to[n] - from[n]) * (1 - k);
+  use(main); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.uniformMatrix4fv(main.u.uVP, false, VP); gl.uniform1f(main.u.uTime, time);
+  const place = M.tr(mix('x'), mix('y'), mix('z'));
+  part.draw(M.chain(place, M.rx(turn('rx')), M.rz(turn('rz')), M.ry(turn('ry')), M.sc(from.s * Math.pow(to.s / from.s, k)), M.tr(-part.c[0], -part.c[1], -part.c[2])));
+  gl.depthMask(false);
+  [[1.28, .25, ICE], [1.35, -.35, VIOLET]].forEach(([tilted, lean, c], j) => {
+    draw(mesh.orbit, M.chain(place, M.rz(lean), M.rx(tilted), M.rz(time * (j ? -.3 : .3)), M.sc(room * (j ? .36 : .31))), Z, { mode: 5, e: c, a: .45 * k });
+  });
+  gl.depthMask(true);
+}
+
+let pS = rawProgress(), last = performance.now(), time = 0, fanAngle = 0, rpm = 0, tilt = [0, 0], lastScreen = -1, introT = null, prevPS = pS, lag = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!reduce) time += dt;
+  resize();
+  const ease = k => reduce ? 1 : 1 - Math.pow(1 - k, dt * 60);
+  pS = lerp(pS, rawProgress(), ease(.09));
+  updatePage(pS);
+
+  const aspect = vw / Math.max(1, vh);
+  const narrow = vw <= 860 || (aspect < 1 && vw <= 1100);
+  const i = Math.min(KEYS.length - 2, Math.floor(pS));
+  let t = clamp((pS - i - .06) / .88); t = t * t * (3 - 2 * t);
+  const keyAt = k => {
+    const K = KEYS[k];
+    if (narrow) return { ...K, x: 0, y: K.m.y, s: K.m.s * (aspect > .62 ? .92 : clamp(aspect / .48, .75, 1)) };
+    const f = clamp(aspect / 1.65, .68, 1);
+    return { ...K, s: K.s * f };
+  };
+  const A = keyAt(i), B = keyAt(i + 1), P = {};
+  ['x','y','s','rx','ry','rz','ex'].forEach(k => P[k] = lerp(A[k], B[k], t));
+  const near = n => clamp(1 - Math.abs(pS - n) * 1.4);
+  if (introT === null) introT = now;
+  const ik = reduce ? 1 : clamp((now - introT) / 3000), iw = Math.pow(1 - ik, 3) * clamp(1 - pS * 2);
+  P.ex += iw * 1.15; P.ry += iw * iw * PI * 2.4; P.s *= 1 - iw * .3;
+  lag = lerp(lag, clamp((pS - prevPS) / Math.max(dt, .001), -4, 4), ease(.12)); prevPS = pS;
+  P.rx += lag * .05; P.rz += lag * .03;
+  KEY[0] = lerp(KEY[0], S.mx * 1.3 - .2, ease(.08)); KEY[1] = lerp(KEY[1], .55 - S.my * .9, ease(.08));
+
+  const hot = S.hot || S.pinned;
+  for (const k in hl) hl[k] = lerp(hl[k], hot === k ? 1 : 0, ease(.16));
+  const blink = .75 + .25 * Math.sin(time * 7);
+  S.fire = S.fire.map(f => Math.max(0, f - dt * 2.6));
+  if (!S.dragging) S.drag *= Math.pow(.975, dt * 60);
+  rpm = lerp(rpm, S.turbo ? 25500 : 0, ease(.035));
+  SND.fan(S.insp ? S.insp.part.id === 'fan' : S.active === 2, rpm / 25500);
+  if (Math.abs(rpm - (S.turbo ? 25500 : 0)) < 40) rpm = S.turbo ? 25500 : 0;
+  $('#rpm').textContent = Math.round(rpm).toLocaleString('en-US');
+  if (!reduce) fanAngle += dt * (5 + rpm / 25500 * 38 + hl.fan * 12);
+  tilt = [lerp(tilt[0], reduce ? 0 : S.mx, ease(.06)), lerp(tilt[1], reduce ? 0 : S.my, ease(.06))];
+
+  const halfH = 8.5 * Math.tan(PI / 12), halfW = halfH * aspect;
+  const buzz = hl.haptic * Math.sin(now * .09) * .018 + (S.fire[0] + S.fire[1]) * Math.sin(now * .11) * .012;
+  const px = P.x * halfW + buzz, py = P.y * halfH + Math.sin(time * 1.1) * .035;
+  const base = M.chain(
+    M.tr(px, py, 0),
+    M.rx(P.rx + tilt[1] * .12),
+    M.rz(P.rz),
+    M.ry(P.ry + Math.sin(time * .55) * .09 + tilt[0] * .2 + S.drag),
+    M.sc(P.s));
+  const at = depth => M.mul(base, M.tr(0, 0, -P.ex * depth));
+  pose = { rx: P.rx + tilt[1] * .12, rz: P.rz, ry: P.ry + Math.sin(time * .55) * .09 + tilt[0] * .2 + S.drag, s: P.s };
+  const VP = M.mul(M.persp(PI / 6, aspect, .1, 60), M.tr(0, 0, -8.5));
+
+  const F = FINISH[S.finish], fe = ease(.08);
+  ['frame','glass','plate'].forEach(k => fin[k] = fin[k].map((v, j) => lerp(v, F[k][j], fe)));
+  fin.a = lerp(fin.a, F.a, fe);
+
+  const photoFade = 1 - clamp((1 - Math.max(7 - pS, 0, pS - 9)) * 1.35);   // no phone on slides 8 to 10
+  const dimmed = narrow && scrollY > secs[10].offsetTop + vh * .28;
+  canvas.style.opacity = S.insp ? 1 : (dimmed ? .12 : 1) * photoFade;
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  /* dust */
+  use(dust); gl.disable(gl.DEPTH_TEST);
+  gl.uniformMatrix4fv(dust.u.uVP, false, VP); gl.uniform1f(dust.u.uT, time); gl.uniform1f(dust.u.uScroll, pS * 1.8); gl.uniform1f(dust.u.uDpr, dpr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.POINTS, 0, N_DUST);
+
+  /* screen texture, only when the front can be seen */
+  const backness = -base[10] / P.s;
+  const land = !S.insp && Math.abs(pS - 4) < .5;
+  placeSpots(base, P.ex, VP, backness, !S.insp && !dimmed && photoFade > .9 && Math.abs(pS - Math.round(pS)) < .24);
+  if ((S.insp ? S.insp.part.id === 'screen' : backness < .25) && (now - lastScreen > 30 || lastScreen < 0)) {
+    lastScreen = now; paintScreen(time, land, S.fire);
+    gl.bindTexture(gl.TEXTURE_2D, screenTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sc);
+  }
+
+  gl.depthFunc(gl.LEQUAL);
+  if (S.insp) { drawPart(now, halfW, halfH, narrow, VP); requestAnimationFrame(frame); return; }
+
+  use(main); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.uniformMatrix4fv(main.u.uVP, false, VP); gl.uniform1f(main.u.uTime, time);
+
+  draw(mesh.frame, base, fin.frame, { m: .9, g: .93, bands: 1 });
+  draw(mesh.buttons, base, fin.frame, { m: .9 });
+  draw(mesh.power, base, [.9,.12,.24], { m: .7, e: [.12,0,.02] });
+  [mesh.trigL, mesh.trigR].forEach((m, j) => draw(m, base, [.8,.12,.24], { m: .6, e: mulC(EMBER, S.fire[j] * 1.3 + near(4) * .35 * blink) }));
+  draw(mesh.port, base, [.015,.02,.03], { e: mulC(ICE, hl.port * blink) });
+  draw(mesh.bezel, base, [.008,.01,.016], { g: .95 });
+  const bright = 1 + hl.screen * .35;
+  draw(mesh.screen, base, [bright, bright, bright], { mode: 2, tex: screenTex });
+
+  draw(mesh.plate, base, fin.plate, { mode: 1, tex: plateTex });
+  draw(mesh.screws, base, [.6,.65,.75], { m: .9 });
+  draw(mesh.vc, at(.03), [.5,.27,.17], { m: .65, e: mulC([1,.5,.2], hl.vc * .8 * blink) });
+  draw(mesh.battery, at(.1), [.22,.26,.36], { m: .7, e: mulC(MINT, hl.battery * .5) });
+  draw(mesh.batTop, at(.1), [1,1,1], { mode: 1, tex: batTex, e: mulC(MINT, hl.battery * .12) });
+  draw(mesh.soc, at(.17), [.12,.14,.2], { m: .6, e: mulC(EMBER, hl.chip * .45) });
+  draw(mesh.die, at(.17), [.5,.1,.16], { m: .5, e: mulC(EMBER, .28 + near(1) * .25 * blink + hl.chip * .7) });
+  draw(mesh.r5, at(.17), [.14,.13,.24], { m: .6, e: mulC(VIOLET, .08 + hl.r5 * blink) });
+  draw(mesh.g1, at(.17), [.1,.18,.24], { m: .6, e: mulC(ICE, .08 + hl.g1 * blink) });
+  draw(mesh.mem, at(.17), [.14,.17,.24], { m: .6, e: mulC(ICE, hl.mem * .85 * blink) });
+  const boost = 1 + hl.loop * .9 + rpm / 25500 * .25;
+  draw(mesh.loopA, at(.27), mulC(ICE, .8 * boost), { mode: 4, e: mulC(VIOLET, boost) });
+  draw(mesh.loopB, at(.27), mulC(EMBER, .8 * boost), { mode: 4, e: mulC([1,.55,.15], boost * .8) });
+  draw(mesh.fanBed, at(.12), [.03,.04,.07], { m: .5 });
+  const fanAt = at(.38);
+  draw(mesh.fanRing, fanAt, [.45,.5,.62], { m: .95, e: mulC(ICE, hl.fan * .45) });
+  const hue = .5 + .5 * Math.sin(time * 1.4);
+  draw(mesh.fanLed, fanAt, Z, { mode: 5, e: [lerp(.21, 1, hue), lerp(.89, .23, hue), lerp(1, .5, hue)] });
+  draw(mesh.blades, M.chain(fanAt, M.tr(FAN[0], FAN[1], 0), M.rz(fanAngle)), [.42,.5,.68], { m: .75, e: mulC(ICE, .04 + hl.fan * .25) });
+  const cam = at(.14);
+  draw(mesh.camBarrel, cam, [.05,.06,.09], { m: .7 });
+  draw(mesh.camRing, cam, fin.frame.map(v => v + .18), { m: .95 });
+  draw(mesh.lensRing, cam, [.5,.6,.85], { m: 1 });
+  draw(mesh.lens, cam, [.05,.1,.3], { m: .95, e: mulC([.1,.2,.55], (hl.cam1 + hl.cam2) * .3) });
+  draw(mesh.flash, cam, [1,.9,.65], { m: .2, e: [.15,.12,.06] });
+
+  /* see-through layers */
+  gl.depthMask(false);
+  const orb = near(0) + near(10) * .45;
+  if (orb > .01) {
+    [[1.25, .3, ICE], [1.9, -.55, EMBER]].forEach(([tx, tz, c], j) => {
+      const m = M.chain(M.tr(px, py, 0), M.rz(tz), M.rx(tx + Math.sin(time * .3 + j) * .08), M.rz(time * .2), M.sc(P.s * (j ? .86 : 1)));
+      draw(mesh.orbit, m, Z, { mode: 5, e: c, a: orb * .5 });
+    });
+  }
+  const charge = clamp(near(5) + hl.wireless);
+  if (charge > .01) {
+    for (let k = 0; k < 4; k++) {
+      const w = (time * .5 + k / 4) % 1;
+      draw(mesh.arc, M.chain(base, M.tr(0, -.92, -.14 - w * .5), M.sc(.35 + w * 1.25)), Z, { mode: 5, e: MINT, a: (1 - w) * charge * (.55 + hl.wireless * .4) });
+    }
+    for (let k = 0; k < 6; k++) {
+      const lit = ((time * 3) % 8) > k ? 1 : .15;
+      draw(mesh.die, M.chain(at(.1), M.tr(-.4 + k * .16, -1.33, -.0075), M.tr(X(-.28) * -.62, -.28 * .62, 0), M.sc(.62)), Z, { mode: 5, e: MINT, a: lit * charge });
+    }
+  }
+  draw(mesh.glass, at(.58), fin.glass, { mode: 3, a: fin.a * (1 - P.ex * .62) });
+
+  /* soft glows */
+  use(glowP); gl.disable(gl.DEPTH_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const rear = clamp(backness * 1.6), front = clamp(-backness * 1.6);
+  const glow = (x, y, z, color, size, power) => {
+    if (power < .01) return;
+    const v = [x, y, z, 1], w = [0, 1, 2, 3].map(r => base[r]*v[0] + base[4+r]*v[1] + base[8+r]*v[2] + base[12+r]);
+    const c = [0, 1, 2, 3].map(r => VP[r]*w[0] + VP[4+r]*w[1] + VP[8+r]*w[2] + VP[12+r]*w[3]);
+    const ry = size * P.s / halfH;
+    gl.uniform4fv(glowP.u.uP, c); gl.uniform2f(glowP.u.uS, ry / aspect, ry);
+    gl.uniform3fv(glowP.u.uCol, color); gl.uniform1f(glowP.u.uI, power);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const zb = d => -.1 - P.ex * d;
+  glow(FAN[0], FAN[1], zb(.38), ICE, .62, rear * (.14 + rpm / 25500 * .35 + hl.fan * .45));
+  glow(X(-.28), .28, zb(.17), EMBER, .42, rear * (.1 + near(1) * .2 + hl.chip * .7));
+  glow(X(-.45), -.15, zb(.17), VIOLET, .3, rear * hl.r5 * .85);
+  glow(X(-.19), -.15, zb(.17), ICE, .3, rear * hl.g1 * .85);
+  glow(X(.4), -.12, zb(.17), ICE, .34, rear * hl.mem * .8);
+  glow(0, .35, zb(.03), [1,.5,.2], 1.1, rear * hl.vc * .45);
+  glow(0, .5, zb(.27), VIOLET, 1.15, rear * (.07 + hl.loop * .35));
+  glow(CAM1[0], CAM1[1], zb(.14), WHITE, .36, rear * hl.cam1 * .75 * blink);
+  glow(CAM2[0], CAM2[1], zb(.14), WHITE, .36, rear * hl.cam2 * .75 * blink);
+  glow(0, -.92, zb(.1), MINT, 1.15, rear * (near(5) * .16 + hl.battery * .4));
+  glow(0, 1.42, .1, WHITE, .26, front * hl.selfie * blink);
+  glow(0, 0, .1, VIOLET, 2.1, front * hl.screen * .3);
+  [1, -1].forEach((side, j) => glow(W/2 + .05, side * 1.12, 0, EMBER, .5, S.fire[j] + near(4) * .18 * blink));
+  [1, -1].forEach(side => glow(0, side * H/2, 0, ICE, .45 + .25 * ((time * 1.6) % 1), hl.speakers * (1 - (time * 1.6) % 1)));
+  glow(0, -H/2, 0, ICE, .36, hl.port * .9);
+  glow(.56, -H/2, 0, ICE, .22, hl.port * .8);
+  gl.depthMask(true);
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
